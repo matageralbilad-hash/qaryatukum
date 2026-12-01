@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>قريتكم | 🔥 قرية اللهب</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+</head>
+<body class="bg-[#090c14] text-white overflow-hidden select-none">
+
+  <div id="hara-canvas" class="fixed inset-0 w-screen h-screen z-0"></div>
+
+  <!-- الشريط العلوي -->
+  <header class="fixed top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center gap-3 pointer-events-auto">
+      <div>
+        <h1 class="text-base md:text-lg font-black gold-text">🔥 قرية اللهب</h1>
+        <p class="text-xs text-slate-300 mt-0.5">القرية المتصدرة في النشاط والتفاعل</p>
+        <p id="village-stats" class="text-[11px] text-emerald-400 font-bold mt-0.5">جاري تحميل البيوت...</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <a href="../../payment.html" class="glass-panel hover:border-emerald-400 px-3.5 py-2.5 rounded-2xl text-xs font-black text-emerald-400">
+        💵 <span id="village-usd">$15.00</span>
+      </a>
+      <a href="../../store.html" class="glass-panel hover:border-amber-400 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-amber-300">
+        🛍️ المتجر
+      </a>
+      <a href="../../index.html" class="gold-gradient text-slate-950 font-black text-xs px-4 py-2.5 rounded-2xl shadow-lg">
+        🌍 الخريطة
+      </a>
+    </div>
+  </header>
+
+  <!-- اللوحة اليمنى: المتواجدون في القرية -->
+  <aside class="hidden lg:flex fixed top-28 right-3 bottom-24 w-72 z-20 flex-col pointer-events-none">
+    <div class="glass-panel rounded-3xl p-4 flex-1 flex flex-col overflow-hidden pointer-events-auto">
+      <h2 class="text-sm font-black text-emerald-400 mb-2">🟢 المتواجدون الآن</h2>
+      <div id="online-neighbors-list" class="space-y-2 overflow-y-auto custom-scroll text-xs flex-1 pr-1"></div>
+    </div>
+  </aside>
+
+  <!-- اللوحة اليسرى: الفعاليات (إن وجدت) + دردشة القرية -->
+  <aside class="fixed bottom-20 left-3 right-3 md:right-auto md:w-80 z-20 flex flex-col pointer-events-none">
+    
+        <!-- أزرار تحريك الرجل للابتوب (الجوال باللمس المباشر) -->
+    <div class="hidden md:flex glass-panel rounded-2xl p-2.5 pointer-events-auto items-center justify-between mb-2">
+      <span class="text-xs font-bold text-amber-300">🚶 تحريك الرجل:</span>
+      <div class="flex gap-1 text-xs font-bold">
+        <button onclick="moveVillageManStep(0, -3)" class="px-2.5 py-1 bg-slate-800 hover:bg-amber-500/25 rounded">▲</button>
+        <button onclick="moveVillageManStep(0, 3)" class="px-2.5 py-1 bg-slate-800 hover:bg-amber-500/25 rounded">▼</button>
+        <button onclick="moveVillageManStep(-3, 0)" class="px-2.5 py-1 bg-slate-800 hover:bg-amber-500/25 rounded">◄</button>
+        <button onclick="moveVillageManStep(3, 0)" class="px-2.5 py-1 bg-slate-800 hover:bg-amber-500/25 rounded">►</button>
+      </div>
+    </div>
+    <div class="glass-panel rounded-3xl p-3.5 pointer-events-auto flex flex-col">
+      <div class="text-xs font-black text-amber-300 border-b border-slate-800 pb-1.5 mb-2">💬 دردشة سكان القرية</div>
+      <div id="hara-chat-box" class="space-y-1.5 overflow-y-auto custom-scroll text-xs max-h-32 pr-1">
+        <div class="bg-amber-500/10 rounded-xl p-2 text-amber-200">✨ انقر على أي بيت للدخول إليه وتزيينه!</div>
+      </div>
+      <div class="flex gap-1.5 mt-2">
+        <input id="hara-chat-input" type="text" placeholder="اكتب رسالة..." class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white w-full outline-none" />
+        <button onclick="sendHaraChat()" class="gold-gradient text-slate-950 font-black text-xs px-3 py-1.5 rounded-xl shrink-0">إرسال</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- بطاقة معاينة البيت عند النقر عليه -->
+  <div id="hara-house-card" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md glass-panel rounded-3xl p-4 border-2 border-amber-400/60">
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-2xl">🏛️</div>
+        <div>
+          <h3 id="sel-house-owner" class="font-black text-base text-amber-300">@ali_dev</h3>
+          <p id="sel-house-meta" class="text-xs text-slate-300 mt-0.5">بيت رقم #1</p>
+        </div>
+      </div>
+      <button onclick="document.getElementById('hara-house-card').classList.add('hidden')" class="text-slate-400 hover:text-white text-lg">✕</button>
+    </div>
+    <div class="mt-3.5">
+      <a id="sel-house-enter" href="../../house.html" class="block w-full gold-gradient text-slate-950 font-black text-xs py-2.5 rounded-xl text-center hover:opacity-95 transition">
+        🚪 دخول البيت وتزيينه (house.html)
+      </a>
+    </div>
+  </div>
+
+  <!-- شريط التنقل السفلي بين القرى الخمس والمدينة -->
+  <nav class="fixed bottom-3 left-3 right-3 z-20 flex items-center justify-center pointer-events-none">
+    <div class="glass-panel rounded-2xl p-2 flex items-center gap-1.5 overflow-x-auto max-w-full pointer-events-auto">
+      <a href="../city.html" class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-xs font-black text-amber-300 whitespace-nowrap">🏰 المدينة</a>
+      <a href="harat-alnusoor.html" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 whitespace-nowrap">👑 النسور</a>
+      <a href="harat-alsuqoor.html" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 whitespace-nowrap">🦅 الصقور</a>
+      <a href="harat-allahab.html" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 whitespace-nowrap">🔥 اللهب</a>
+      <a href="harat-4.html" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 whitespace-nowrap">⚡ العمالقة</a>
+      <a href="harat-5.html" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-amber-300 whitespace-nowrap">🎯 التفاعل</a>
+    </div>
+  </nav>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="../../assets/js/firebase-config.js"></script>
+  <script src="../../assets/js/store-data.js"></script>
+  <script src="../../assets/js/core-engine.js"></script>
+  <script src="../../assets/js/hara-engine.js"></script>
+  <script>
+    initVillageWorld({
+      villageName: "قرية اللهب",
+      prefix: "lahab",
+      startId: 500,
+      houseCount: 140,
+      skyColor: 0x140a08,
+      isEventsVillage: false
+    });
+  </script>
+</body>
+</html>

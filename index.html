@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>قريتكم | الخريطة العامة والقرى الحضرمية التفاعلية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="bg-[#090c14] text-white overflow-hidden select-none">
+
+  <!-- الخريطة ثلاثية الأبعاد العامة -->
+  <div id="world-canvas" class="fixed inset-0 w-screen h-screen z-0"></div>
+
+  <!-- الشريط العلوي -->
+  <header class="fixed top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center gap-3 pointer-events-auto">
+      <div class="w-11 h-11 rounded-xl gold-gradient flex items-center justify-center text-slate-950 font-black text-2xl shadow-lg">
+        ق
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base md:text-lg font-black gold-text leading-tight">قريتكم</h1>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">مباشر 🟢</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs text-slate-300 mt-0.5">
+          <span>🏛️ <strong id="total-houses-count" class="text-white">0</strong> بيت</span>
+          <span class="flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 online-dot inline-block"></span>
+            <strong id="total-online-count" class="text-emerald-400">0</strong> متصل
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- شريط البحث عن أي حساب -->
+    <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center gap-2 w-full md:w-[400px] order-3 md:order-2 pointer-events-auto">
+      <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+      </svg>
+      <input id="global-search" type="text" placeholder="ابحث عن اسم حسابك (@username) للدخول لبيتك..."
+        class="bg-transparent border-none outline-none text-sm text-white placeholder-slate-400 w-full" />
+      <button onclick="handleSearch()" class="gold-gradient text-slate-950 font-extrabold text-xs px-3.5 py-1.5 rounded-xl hover:opacity-90 transition shrink-0">
+        دخول
+      </button>
+    </div>
+
+    <!-- أزرار الرصيد + المتجر + تسجيل الدخول -->
+    <div class="flex items-center gap-2 order-2 md:order-3 pointer-events-auto">
+      <a href="payment.html" title="اضغط لشحن الرصيد وطرق الدفع" class="glass-panel hover:border-emerald-400 rounded-2xl px-3.5 py-2 flex items-center gap-1.5 text-xs font-black text-emerald-400 transition">
+        <span>💵</span>
+        <span id="usd-balance">$15.00</span>
+      </a>
+
+      <a href="store.html" class="glass-panel hover:border-amber-400 text-amber-300 font-bold text-xs md:text-sm px-3.5 py-2.5 rounded-2xl transition flex items-center gap-1.5 relative">
+        <span>🛍️</span>
+        <span>المتجر</span>
+        <span id="cart-badge" class="hidden -top-1.5 -left-1.5 absolute w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center">0</span>
+      </a>
+
+      <button onclick="openModal('auth-modal')" class="gold-gradient text-slate-950 font-black text-xs md:text-sm px-4 py-2.5 rounded-2xl shadow-lg hover:scale-105 transition flex items-center gap-1.5">
+        <span>🔑</span>
+        <span id="nav-username">ضيف (تسجيل الدخول)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- اللوحة الجانبية اليمنى: القرى الخمس + أقوى المتفاعلين -->
+  <aside class="hidden lg:flex fixed top-24 right-3 bottom-24 w-72 z-20 flex-col gap-3 pointer-events-none">
+    <div class="glass-panel rounded-3xl p-4 pointer-events-auto">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-sm font-black text-amber-400">🏘️ القرى الخمس</h2>
+        <span class="text-[10px] text-slate-400">تحديث لحظي</span>
+      </div>
+      <div class="space-y-1.5 text-xs">
+        <a href="zones/harat/harat-alnusoor.html" class="glass-card rounded-xl p-2 flex items-center justify-between block">
+          <span class="font-bold text-white">👑 قرية النسور</span>
+          <span id="count-alnusoor" class="text-[10px] text-amber-300">0 بيت ←</span>
+        </a>
+        <a href="zones/harat/harat-alsuqoor.html" class="glass-card rounded-xl p-2 flex items-center justify-between block">
+          <span class="font-bold text-white">🦅 قرية الصقور</span>
+          <span id="count-alsuqoor" class="text-[10px] text-cyan-300">0 بيت ←</span>
+        </a>
+        <a href="zones/harat/harat-allahab.html" class="glass-card rounded-xl p-2 flex items-center justify-between block">
+          <span class="font-bold text-white">🔥 قرية اللهب</span>
+          <span id="count-allahab" class="text-[10px] text-orange-300">0 بيت ←</span>
+        </a>
+        <a href="zones/harat/harat-4.html" class="glass-card rounded-xl p-2 flex items-center justify-between block">
+          <span class="font-bold text-white">⚡ قرية العمالقة</span>
+          <span id="count-alamaliqa" class="text-[10px] text-emerald-300">0 بيت ←</span>
+        </a>
+        <a href="zones/harat/harat-5.html" class="glass-card rounded-xl p-2 flex items-center justify-between block border border-amber-400/30">
+          <div>
+            <span class="font-bold text-amber-300 block">🎯 قرية التفاعل</span>
+            <span class="text-[9px] text-slate-400">الملاعب، السباقات، والأعلام</span>
+          </div>
+          <span class="text-[10px] text-amber-300 font-bold">دخول ←</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="glass-panel rounded-3xl p-4 flex-1 flex flex-col overflow-hidden pointer-events-auto">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-sm font-black text-amber-400">🏆 أقوى المتفاعلين</h2>
+        <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">حقيقي</span>
+      </div>
+      <div id="top-users-list" class="space-y-2 overflow-y-auto custom-scroll pr-1 text-xs flex-1"></div>
+    </div>
+  </aside>
+
+  <!-- اللوحة الجانبية اليسرى: آخر المشتركين الحقيقيين -->
+  <aside class="hidden lg:flex fixed top-24 left-3 bottom-24 w-72 z-20 flex-col gap-3 pointer-events-none">
+    <div class="glass-panel rounded-3xl p-4 flex-1 flex flex-col overflow-hidden pointer-events-auto">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-sm font-black text-cyan-300">✨ آخر المشتركين</h2>
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+      </div>
+      <p class="text-[11px] text-slate-400 mb-3 leading-relaxed">
+        يُبنى البيت تلقائياً هنا فور متابعة الحساب والتعليق على الفيديو:
+      </p>
+      <div id="latest-joiners-list" class="space-y-2 overflow-y-auto custom-scroll pr-1 text-xs flex-1"></div>
+    </div>
+  </aside>
+
+  <!-- أزرار الجوال -->
+  <div class="flex lg:hidden fixed top-28 right-3 left-3 z-20 justify-between pointer-events-none">
+    <button onclick="openModal('mobile-leaderboard-modal')" class="glass-panel px-3 py-1.5 rounded-xl text-xs font-bold text-amber-300 pointer-events-auto">
+      🏆 القرى والمتفاعلون
+    </button>
+    <button onclick="openModal('mobile-joiners-modal')" class="glass-panel px-3 py-1.5 rounded-xl text-xs font-bold text-cyan-300 pointer-events-auto">
+      ✨ آخر المشتركين
+    </button>
+  </div>
+
+  <!-- بطاقة معاينة المنطقة عند النقر عليها في الخريطة -->
+  <div id="map-selection-card" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md glass-panel rounded-3xl p-4 border-2 border-amber-400/60">
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="sel-icon" class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-2xl">🏛️</div>
+        <div>
+          <h3 id="sel-title" class="font-black text-base text-amber-300">قرية النسور</h3>
+          <p id="sel-subtitle" class="text-xs text-slate-300 mt-0.5">0 بيت حضرمي</p>
+          <p id="sel-extra" class="text-[11px] text-cyan-300 mt-0.5">انقر للتصفح والدخول للقرية</p>
+        </div>
+      </div>
+      <button onclick="closeSelectionCard()" class="text-slate-400 hover:text-white text-lg px-1">✕</button>
+    </div>
+    <div class="grid grid-cols-2 gap-2 mt-3.5">
+      <a id="sel-primary-btn" href="zones/harat/harat-alnusoor.html" class="gold-gradient text-slate-950 font-black text-xs py-2.5 rounded-xl text-center hover:opacity-95 transition">
+        🚀 دخول وتصفح الآن
+      </a>
+      <button onclick="closeSelectionCard()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs py-2.5 rounded-xl border border-slate-600 transition">
+        إغلاق
+      </button>
+    </div>
+  </div>
+
+  <!-- شريط التنقل السفلي -->
+  <nav class="fixed bottom-3 left-3 right-3 z-20 flex items-center justify-center pointer-events-none">
+    <div class="glass-panel rounded-2xl p-2 flex items-center gap-1.5 overflow-x-auto max-w-full pointer-events-auto">
+      <a href="zones/city.html" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-xs font-black text-amber-300 whitespace-nowrap transition flex items-center gap-1">
+        <span>🏰</span> المدينة
+      </a>
+      <span class="text-slate-600 mx-0.5">|</span>
+      <a href="zones/harat/harat-alnusoor.html" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-purple-500/25 border border-slate-700 text-xs font-bold text-slate-200 whitespace-nowrap transition">👑 النسور</a>
+      <a href="zones/harat/harat-alsuqoor.html" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-cyan-500/25 border border-slate-700 text-xs font-bold text-slate-200 whitespace-nowrap transition">🦅 الصقور</a>
+      <a href="zones/harat/harat-allahab.html" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-orange-500/25 border border-slate-700 text-xs font-bold text-slate-200 whitespace-nowrap transition">🔥 اللهب</a>
+      <a href="zones/harat/harat-4.html" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-emerald-500/25 border border-slate-700 text-xs font-bold text-slate-200 whitespace-nowrap transition">⚡ العمالقة</a>
+      <a href="zones/harat/harat-5.html" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-amber-500/25 border border-slate-700 text-xs font-bold text-amber-300 whitespace-nowrap transition">🎯 قرية التفاعل</a>
+    </div>
+  </nav>
+
+  <!-- نافذة تسجيل الدخول -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-6 border border-amber-400/40">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-lg font-black text-amber-400">🔑 دخول بيتك في القرية</h3>
+        <button onclick="closeModal('auth-modal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="bg-amber-500/10 border border-amber-400/30 rounded-2xl p-3 mb-4 text-xs text-amber-200 leading-relaxed">
+        <strong>📌 ملاحظة:</strong> لا يُضاف أي بيت إلا بمتابعتك وتعليقك على فيديو واحد على الأقل، وتظهر جميع البيوت بشكل موحد وعادل.
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">اسم حسابك في إنستغرام</label>
+          <input id="auth-user-input" type="text" placeholder="مثال: @username" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-amber-400" />
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="loginAccountOnly()" class="gold-gradient text-slate-950 font-black text-xs py-3 rounded-xl hover:opacity-95 transition">
+            ✅ حفظ اسم حسابي
+          </button>
+          <button onclick="loginAndEnterHouse()" class="bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 font-bold text-xs py-3 rounded-xl transition">
+            🏠 دخول بيتي مباشرة
+          </button>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800 mt-2">
+          <button onclick="continueAsGuest()" class="text-xs text-slate-400 hover:text-white underline">
+            المتابعة كـ ضيف فقط
+          </button>
+          <button id="logout-btn" onclick="logoutAccount()" class="hidden text-xs text-rose-400 hover:text-rose-300 font-bold">
+            تسجيل الخروج 🚪
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذتي الجوال -->
+  <div id="mobile-leaderboard-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 p-4 flex items-center justify-center">
+    <div class="glass-panel w-full max-w-sm rounded-3xl p-4 max-h-[80vh] flex flex-col">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-sm font-black text-amber-400">🏆 أقوى المتفاعلين</h3>
+        <button onclick="closeModal('mobile-leaderboard-modal')" class="text-slate-400">✕</button>
+      </div>
+      <div id="mobile-top-users" class="space-y-2 overflow-y-auto text-xs"></div>
+    </div>
+  </div>
+
+  <div id="mobile-joiners-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 p-4 flex items-center justify-center">
+    <div class="glass-panel w-full max-w-sm rounded-3xl p-4 max-h-[80vh] flex flex-col">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-sm font-black text-cyan-300">✨ آخر المشتركين</h3>
+        <button onclick="closeModal('mobile-joiners-modal')" class="text-slate-400">✕</button>
+      </div>
+      <div id="mobile-latest-joiners" class="space-y-2 overflow-y-auto text-xs"></div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="assets/js/firebase-config.js"></script>
+  <script src="assets/js/store-data.js"></script>
+  <script src="assets/js/core-engine.js"></script>
+  <script>
+    document.getElementById('usd-balance').innerText = `$${getDollarBalance().toFixed(2)}`;
+    const cartCount = getCart().length;
+    if (cartCount > 0) {
+      const badge = document.getElementById('cart-badge');
+      badge.innerText = cartCount;
+      badge.classList.remove('hidden');
+    }
+
+    // =========================================================
+    // بناء الخريطة العامة ثلاثية الأبعاد (المدينة + القرى الخمس)
+    // =========================================================
+    const canvasBox = document.getElementById('world-canvas');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x070b14);
+    scene.fog = new THREE.FogExp2(0x070b14, 0.0022);
+
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 1000);
+    camera.position.set(0, 120, 155);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    canvasBox.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2.15;
+    controls.minDistance = 30;
+    controls.maxDistance = 280;
+
+    scene.add(new THREE.AmbientLight(0xffeedd, 0.72));
+    const sun = new THREE.DirectionalLight(0xffe4b5, 0.95);
+    sun.position.set(100, 180, 80);
+    scene.add(sun);
+
+    const island = new THREE.Mesh(
+      new THREE.CircleGeometry(150, 64),
+      new THREE.MeshLambertMaterial({ color: 0xc8a47e })
+    );
+    island.rotation.x = -Math.PI / 2;
+    scene.add(island);
+
+    const wall = new THREE.Mesh(
+      new THREE.TorusGeometry(150, 2.2, 8, 80),
+      new THREE.MeshLambertMaterial({ color: 0x8b5a2b })
+    );
+    wall.rotation.x = Math.PI / 2;
+    wall.position.y = 1.2;
+    scene.add(wall);
+
+    const zonesConfig = [
+      { id: "city", name: "المدينة المركزية", title: "🏰 المدينة المركزية", subtitle: "قصر سيئون، المدرسة، المطعم", extra: "انقر للدخول وتصفح المدينة", icon: "🏰", x: 0, z: 0, color: 0xf8fafc, radius: 22, url: "zones/city.html" },
+      { id: "alnusoor", name: "قرية النسور", title: "👑 قرية النسور", subtitle: "0 بيت حقيقي", extra: "انقر للدخول والتصفح بين البيوت", icon: "👑", x: -68, z: -48, color: 0xa855f7, radius: 24, url: "zones/harat/harat-alnusoor.html" },
+      { id: "alsuqoor", name: "قرية الصقور", title: "🦅 قرية الصقور", subtitle: "0 بيت حقيقي", extra: "انقر للدخول والتصفح بين البيوت", icon: "🦅", x: 68, z: -48, color: 0x06b6d4, radius: 24, url: "zones/harat/harat-alsuqoor.html" },
+      { id: "allahab", name: "قرية اللهب", title: "🔥 قرية اللهب", subtitle: "0 بيت حقيقي", extra: "انقر للدخول والتصفح بين البيوت", icon: "🔥", x: -75, z: 42, color: 0xf97316, radius: 24, url: "zones/harat/harat-allahab.html" },
+      { id: "alamaliqa", name: "قرية العمالقة", title: "⚡ قرية العمالقة", subtitle: "0 بيت حقيقي", extra: "انقر للدخول والتصفح بين البيوت", icon: "⚡", x: 75, z: 42, color: 0x10b981, radius: 24, url: "zones/harat/harat-4.html" },
+      { id: "altafaul", name: "قرية التفاعل", title: "🎯 قرية التفاعل", subtitle: "ساحة الملاعب والسباقات وأعلام الدول", extra: "انقر لدخول ساحة الفعاليات", icon: "🎯", x: 0, z: 85, color: 0xeab308, radius: 26, url: "zones/harat/harat-5.html" }
+    ];
+
+    function makeZoneLabel(text) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 380; canvas.height = 84;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = "rgba(10, 15, 28, 0.92)";
+      ctx.beginPath(); ctx.roundRect(8, 8, 364, 68, 22); ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = "#d4af37"; ctx.stroke();
+      ctx.fillStyle = "#fcd34d"; ctx.font = "bold 26px Cairo, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(text, 190, 44);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), transparent: true }));
+      sp.scale.set(24, 5.5, 1);
+      return sp;
+    }
+
+    const clickableMeshes = [];
+    zonesConfig.forEach(zone => {
+      const pad = new THREE.Mesh(
+        new THREE.CylinderGeometry(zone.radius, zone.radius + 1, 0.8, 36),
+        new THREE.MeshLambertMaterial({ color: zone.color, transparent: true, opacity: 0.32 })
+      );
+      pad.position.set(zone.x, 0.4, zone.z);
+      pad.userData = zone;
+      scene.add(pad);
+      clickableMeshes.push(pad);
+
+      const landmark = new THREE.Mesh(
+        new THREE.BoxGeometry(7, 10, 7),
+        new THREE.MeshLambertMaterial({ color: zone.color })
+      );
+      landmark.position.set(zone.x, 5, zone.z);
+      landmark.userData = zone;
+      scene.add(landmark);
+      clickableMeshes.push(landmark);
+
+      const label = makeZoneLabel(zone.title);
+      label.position.set(zone.x, 15, zone.z);
+      scene.add(label);
+    });
+
+    // مجموعة البيوت المصغرة على الخريطة (تُبنى فقط حسب العدد الحقيقي في Firebase!)
+    const dynamicMapHouses = new THREE.Group();
+    scene.add(dynamicMapHouses);
+
+    function updateOverviewMapFromFirebase(citizensList) {
+      // 1. تحديث العدادات الحقيقية
+      document.getElementById('total-houses-count').innerText = citizensList.length.toLocaleString();
+      document.getElementById('total-online-count').innerText = citizensList.filter(c => c.online).length.toLocaleString();
+
+      const counts = {
+        "قرية النسور": 0,
+        "قرية الصقور": 0,
+        "قرية اللهب": 0,
+        "قرية العمالقة": 0
+      };
+      citizensList.forEach(c => {
+        if (counts[c.village] !== undefined) counts[c.village]++;
+      });
+
+      document.getElementById('count-alnusoor').innerText = `${counts["قرية النسور"]} بيت ←`;
+      document.getElementById('count-alsuqoor').innerText = `${counts["قرية الصقور"]} بيت ←`;
+      document.getElementById('count-allahab').innerText = `${counts["قرية اللهب"]} بيت ←`;
+      document.getElementById('count-alamaliqa').innerText = `${counts["قرية العمالقة"]} بيت ←`;
+
+      zonesConfig.forEach(z => {
+        if (counts[z.name] !== undefined) z.subtitle = `${counts[z.name]} بيت حقيقي`;
+      });
+
+      // 2. تحديث قائمة أقوى المتفاعلين وآخر المشتركين
+      const emptyHTML = `
+        <div class="text-center py-6 text-slate-400 text-[11px] leading-relaxed">
+          لا يوجد مشتركين بعد.<br/>علّق وتابع في إنستغرام ليظهر أول بيت هنا فوراً!
+        </div>`;
+
+      if (citizensList.length === 0) {
+        document.getElementById('top-users-list').innerHTML = emptyHTML;
+        document.getElementById('mobile-top-users').innerHTML = emptyHTML;
+        document.getElementById('latest-joiners-list').innerHTML = emptyHTML;
+        document.getElementById('mobile-latest-joiners').innerHTML = emptyHTML;
+      } else {
+        const sortedTop = [...citizensList].sort((a, b) => (b.points || 0) - (a.points || 0)).slice(0, 10);
+        const topHTML = sortedTop.map((u, i) => `
+          <div class="glass-card rounded-xl p-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg ${i === 0 ? 'gold-gradient text-slate-950' : 'bg-slate-800 text-amber-300'} font-black flex items-center justify-center">${i + 1}</span>
+              <div>
+                <p class="font-bold text-white">${u.username}</p>
+                <p class="text-[10px] text-slate-400">${u.village}</p>
+              </div>
+            </div>
+            <a href="house.html?user=${encodeURIComponent(u.username)}" class="text-[10px] px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">دخول البيت</a>
+          </div>
+        `).join('');
+        document.getElementById('top-users-list').innerHTML = topHTML;
+        document.getElementById('mobile-top-users').innerHTML = topHTML;
+
+        const latestHTML = citizensList.slice(0, 15).map(j => `
+          <div class="glass-card rounded-xl p-2.5 flex items-center justify-between">
+            <div>
+              <p class="font-bold text-white">${j.username}</p>
+              <p class="text-[10px] text-slate-400">${j.village} • بيت #${j.id}</p>
+            </div>
+            <a href="house.html?user=${encodeURIComponent(j.username)}" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-300 font-bold text-[11px] transition">
+              دخول 🚪
+            </a>
+          </div>
+        `).join('');
+        document.getElementById('latest-joiners-list').innerHTML = latestHTML;
+        document.getElementById('mobile-latest-joiners').innerHTML = latestHTML;
+      }
+
+      // 3. رسم البيوت الحقيقية فقط على الخريطة ثلاثية الأبعاد
+      while (dynamicMapHouses.children.length > 0) {
+        dynamicMapHouses.remove(dynamicMapHouses.children[0]);
+      }
+      if (citizensList.length > 0) {
+        const bodyGeo = new THREE.BoxGeometry(2.2, 3.4, 2.2);
+        const bodyMat = new THREE.MeshLambertMaterial({ color: 0xa66e38 });
+        const roofGeo = new THREE.BoxGeometry(2.35, 0.4, 2.35);
+        const roofMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+
+        const perVillageIndex = {};
+        citizensList.forEach(c => {
+          const zCfg = zonesConfig.find(z => z.name === c.village);
+          if (!zCfg) return;
+          const idx = perVillageIndex[c.village] || 0;
+          perVillageIndex[c.village] = idx + 1;
+
+          const angle = idx * 0.65;
+          const radius = 8 + Math.floor(idx / 10) * 3.8;
+          const hx = zCfg.x + Math.cos(angle) * radius;
+          const hz = zCfg.z + Math.sin(angle) * radius;
+
+          const b = new THREE.Mesh(bodyGeo, bodyMat);
+          b.position.set(hx, 1.7, hz);
+          const r = new THREE.Mesh(roofGeo, roofMat);
+          r.position.set(hx, 3.5, hz);
+          dynamicMapHouses.add(b, r);
+        });
+      }
+    }
+
+    // الاستماع المباشر لـ Firebase Realtime Database
+    listenToVerifiedHouses((liveList) => {
+      updateOverviewMapFromFirebase(liveList);
+    });
+
+    // التفاعل بالنقر على المناطق
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', e => { downPos = { x: e.clientX, y: e.clientY }; });
+    renderer.domElement.addEventListener('pointerup', e => {
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes);
+      if (hits.length > 0) {
+        const zone = hits[0].object.userData;
+        document.getElementById('sel-icon').innerText = zone.icon;
+        document.getElementById('sel-title').innerText = zone.title;
+        document.getElementById('sel-subtitle').innerText = zone.subtitle;
+        document.getElementById('sel-extra').innerText = zone.extra;
+        document.getElementById('sel-primary-btn').href = zone.url;
+        document.getElementById('map-selection-card').classList.remove('hidden');
+      }
+    });
+
+    function closeSelectionCard() { document.getElementById('map-selection-card').classList.add('hidden'); }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function handleSearch() {
+      const q = document.getElementById('global-search').value.trim();
+      if (!q) return;
+      const username = q.startsWith('@') ? q : `@${q}`;
+      window.location.href = `house.html?user=${encodeURIComponent(username)}`;
+    }
+    document.getElementById('global-search').addEventListener('keypress', e => { if (e.key === 'Enter') handleSearch(); });
+
+    function loginAccountOnly() {
+      let u = document.getElementById('auth-user-input').value.trim();
+      if (!u) { alert("الرجاء كتابة اسم حسابك أولاً، أو اختر المتابعة كضيف."); return; }
+      if (!u.startsWith('@')) u = '@' + u;
+      localStorage.setItem('qaryatkom_user', u);
+      sessionStorage.setItem('qaryatkom_welcome_seen', '1');
+      updateAccountHeaderUI();
+      closeModal('auth-modal');
+    }
+
+    function loginAndEnterHouse() {
+      let u = document.getElementById('auth-user-input').value.trim();
+      if (!u) { alert("الرجاء كتابة اسم حسابك للدخول إلى بيتك."); return; }
+      if (!u.startsWith('@')) u = '@' + u;
+      localStorage.setItem('qaryatkom_user', u);
+      sessionStorage.setItem('qaryatkom_welcome_seen', '1');
+      window.location.href = `house.html?user=${encodeURIComponent(u)}`;
+    }
+
+    function continueAsGuest() {
+      sessionStorage.setItem('qaryatkom_welcome_seen', '1');
+      updateAccountHeaderUI();
+      closeModal('auth-modal');
+    }
+
+    function logoutAccount() {
+      localStorage.removeItem('qaryatkom_user');
+      updateAccountHeaderUI();
+      closeModal('auth-modal');
+    }
+
+    function updateAccountHeaderUI() {
+      const savedUser = getLoggedUser();
+      const navLabel = document.getElementById('nav-username');
+      const logoutBtn = document.getElementById('logout-btn');
+      if (savedUser) {
+        navLabel.innerText = savedUser;
+        if (logoutBtn) logoutBtn.classList.remove('hidden');
+      } else {
+        navLabel.innerText = "ضيف (تسجيل الدخول)";
+        if (logoutBtn) logoutBtn.classList.add('hidden');
+      }
+    }
+
+    updateAccountHeaderUI();
+    if (!getLoggedUser() && !sessionStorage.getItem('qaryatkom_welcome_seen')) {
+      setTimeout(() => openModal('auth-modal'), 600);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>

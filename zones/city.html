@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>قريتكم | المدينة المركزية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body class="bg-[#090c14] text-white overflow-hidden select-none">
+
+  <div id="city-canvas" class="fixed inset-0 w-screen h-screen z-0"></div>
+
+  <!-- الشريط العلوي -->
+  <header class="fixed top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center gap-3 pointer-events-auto">
+      <div class="w-11 h-11 rounded-xl gold-gradient flex items-center justify-center text-slate-950 font-black text-2xl shadow-lg">🏰</div>
+      <div>
+        <h1 class="text-base md:text-lg font-black gold-text">المدينة المركزية</h1>
+        <p class="text-xs text-slate-300 mt-0.5">قصر سيئون • المدرسة • المطعم (انقر على أي معلم)</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <a href="../payment.html" class="glass-panel hover:border-emerald-400 px-3.5 py-2.5 rounded-2xl text-xs font-black text-emerald-400">
+        💵 <span id="city-balance">$15.00</span>
+      </a>
+      <a href="../store.html" class="glass-panel hover:border-amber-400 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-amber-300">
+        🛍️ المتجر
+      </a>
+      <a href="../index.html" class="gold-gradient text-slate-950 font-black text-xs px-4 py-2.5 rounded-2xl shadow-lg">
+        🌍 الخريطة
+      </a>
+    </div>
+  </header>
+
+  <!-- أزرار تحريك الرجل في المدينة (للابتوب، والجوال باللمس المباشر) -->
+  <aside class="hidden md:block fixed bottom-20 left-3 z-20 pointer-events-none">
+    <div class="glass-panel rounded-2xl p-3 pointer-events-auto">
+      <p class="text-[11px] font-bold text-amber-300 mb-2">🚶 تحريك الرجل (لابتوب):</p>
+      <div class="grid grid-cols-3 gap-1.5 text-center text-xs font-black">
+        <div></div>
+        <button onclick="walkCityMan(0, -4)" class="p-2 rounded-lg bg-slate-800 hover:bg-amber-500/30 border border-slate-700">▲</button>
+        <div></div>
+        <button onclick="walkCityMan(-4, 0)" class="p-2 rounded-lg bg-slate-800 hover:bg-amber-500/30 border border-slate-700">◄</button>
+        <button onclick="walkCityMan(0, 4)" class="p-2 rounded-lg bg-slate-800 hover:bg-amber-500/30 border border-slate-700">▼</button>
+        <button onclick="walkCityMan(4, 0)" class="p-2 rounded-lg bg-slate-800 hover:bg-amber-500/30 border border-slate-700">►</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- نافذة "قريباً" عند النقر على المدرسة أو المطعم أو القصر -->
+  <div id="coming-soon-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-sm rounded-3xl p-6 border-2 border-amber-400/50 text-center transform transition-all">
+      <div id="cs-icon" class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-4xl mb-3">
+        🏰
+      </div>
+      <h2 id="cs-title" class="text-xl font-black gold-text">قصر سيئون التاريخي</h2>
+      <div class="inline-block mt-3 px-5 py-1.5 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 font-black text-sm animate-pulse">
+        ⏳ قريباً...
+      </div>
+      <p id="cs-desc" class="text-xs text-slate-300 mt-3 leading-relaxed">
+        جاري تجهيز هذا المعلم من الداخل ليكون متاحاً لجميع سكان قريتكم في التحديث القادم.
+      </p>
+      <button onclick="closeComingSoon()" class="mt-5 w-full gold-gradient text-slate-950 font-black text-xs py-3 rounded-xl hover:opacity-95 transition">
+        حسناً
+      </button>
+    </div>
+  </div>
+
+  <!-- شريط التنقل السفلي بين معالم المدينة الثلاثة فقط -->
+  <nav class="fixed bottom-3 left-3 right-3 z-20 flex items-center justify-center pointer-events-none">
+    <div class="glass-panel rounded-2xl p-2 flex items-center gap-2 overflow-x-auto max-w-full pointer-events-auto">
+      <button onclick="focusAndShowSoon('palace')" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-xs font-black text-amber-300 whitespace-nowrap transition">
+        🏰 قصر سيئون
+      </button>
+      <button onclick="focusAndShowSoon('school')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-blue-500/25 border border-slate-700 text-xs font-bold text-white whitespace-nowrap transition">
+        🏫 المدرسة
+      </button>
+      <button onclick="focusAndShowSoon('restaurant')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-orange-500/25 border border-slate-700 text-xs font-bold text-white whitespace-nowrap transition">
+        🍽️ المطعم
+      </button>
+    </div>
+  </nav>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="../assets/js/firebase-config.js"></script>
+  <script src="../assets/js/store-data.js"></script>
+  <script src="../assets/js/core-engine.js"></script>
+  <script>
+    document.getElementById('city-balance').innerText = `$${getDollarBalance().toFixed(2)}`;
+
+    // =========================================================
+    // 1. إعداد مشهد المدينة الفخم (Three.js)
+    // =========================================================
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b1324);
+    scene.fog = new THREE.FogExp2(0x0b1324, 0.0028);
+
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 500);
+    camera.position.set(0, 58, 88);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.getElementById('city-canvas').appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2.12;
+    controls.minDistance = 20;
+    controls.maxDistance = 170;
+
+    // إضاءة سينمائية متوازنة
+    const hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x334155, 0.95);
+    scene.add(hemiLight);
+
+    const sun = new THREE.DirectionalLight(0xffe4b5, 0.9);
+    sun.position.set(80, 140, 60);
+    scene.add(sun);
+
+    // الأرضية الرملية الدافئة + أرصفة حجرية + شبكة طرق دائرية ومتقاطعة
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(260, 260),
+      new THREE.MeshLambertMaterial({ color: 0xc29b70 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    scene.add(ground);
+
+    // دوار وساحة مركزية أنيقة
+    const roundabout = new THREE.Mesh(
+      new THREE.CylinderGeometry(18, 18.5, 0.35, 48),
+      new THREE.MeshLambertMaterial({ color: 0x475569 })
+    );
+    roundabout.position.y = 0.15;
+    scene.add(roundabout);
+
+    const innerGarden = new THREE.Mesh(
+      new THREE.CylinderGeometry(11, 11, 0.5, 48),
+      new THREE.MeshLambertMaterial({ color: 0x15803d })
+    );
+    innerGarden.position.y = 0.25;
+    scene.add(innerGarden);
+
+    // الشوارع الرئيسية الأربعة (مزدوجة المسار)
+    const roadMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+    const roadH = new THREE.Mesh(new THREE.PlaneGeometry(240, 14), roadMat);
+    roadH.rotation.x = -Math.PI / 2; roadH.position.y = 0.05; scene.add(roadH);
+
+    const roadV = new THREE.Mesh(new THREE.PlaneGeometry(14, 240), roadMat);
+    roadV.rotation.x = -Math.PI / 2; roadV.position.y = 0.05; scene.add(roadV);
+
+    // طريق دائري خارجي لمرور السيارات
+    const ringRoad = new THREE.Mesh(
+      new THREE.RingGeometry(56, 68, 64),
+      new THREE.MeshLambertMaterial({ color: 0x1e293b, side: THREE.DoubleSide })
+    );
+    ringRoad.rotation.x = -Math.PI / 2;
+    ringRoad.position.y = 0.04;
+    scene.add(ringRoad);
+
+    // خطوط الشوارع الصفراء والبيضاء
+    for (let i = -110; i <= 110; i += 10) {
+      if (Math.abs(i) < 20) continue;
+      const lineH = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 0.35), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      lineH.rotation.x = -Math.PI / 2; lineH.position.set(i, 0.08, 0); scene.add(lineH);
+
+      const lineV = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 4.5), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      lineV.rotation.x = -Math.PI / 2; lineV.position.set(0, 0.08, i); scene.add(lineV);
+    }
+
+    // إضافة أشجار نخيل وأعمدة إنارة على جانبي الطرق لإعطاء روح المدينة الحضرمية
+    function createPalmTree(x, z) {
+      const palm = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.35, 0.55, 7, 10),
+        new THREE.MeshLambertMaterial({ color: 0x78350f })
+      );
+      trunk.position.y = 3.5;
+      palm.add(trunk);
+
+      for (let a = 0; a < 6; a++) {
+        const leaf = new THREE.Mesh(
+          new THREE.BoxGeometry(3.2, 0.18, 0.8),
+          new THREE.MeshLambertMaterial({ color: 0x16a34a })
+        );
+        leaf.position.set(Math.cos(a) * 1.4, 7.1, Math.sin(a) * 1.4);
+        leaf.rotation.y = a;
+        leaf.rotation.z = -0.35;
+        palm.add(leaf);
+      }
+      palm.position.set(x, 0, z);
+      scene.add(palm);
+    }
+
+    [[-12, -12], [12, -12], [-12, 12], [12, 12], [-12, -45], [12, -45], [-45, -12], [45, -12]].forEach(([px, pz]) => {
+      createPalmTree(px, pz);
+    });
+
+    // دالة لافتة 3D مضيئة فوق كل معلم
+    function createRoofSign(text, borderColor = "#d4af37") {
+      const canvas = document.createElement('canvas');
+      canvas.width = 440;
+      canvas.height = 100;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = "rgba(9, 14, 26, 0.94)";
+      ctx.beginPath(); ctx.roundRect(10, 10, 420, 80, 22); ctx.fill();
+      ctx.lineWidth = 5; ctx.strokeStyle = borderColor; ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 32px Cairo, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(text, 220, 52);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+      sprite.scale.set(20, 4.6, 1);
+      return sprite;
+    }
+
+    const clickableBuildings = [];
+
+    // =========================================================
+    // 2. المعلم الأول: قصر سيئون التاريخي (في المنتصف تماماً فوق الدوار)
+    // =========================================================
+    const palaceGroup = new THREE.Group();
+    palaceGroup.position.set(0, 0.5, 0);
+
+    const pBase = new THREE.Mesh(new THREE.BoxGeometry(14, 9, 14), new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
+    pBase.position.y = 4.5; palaceGroup.add(pBase);
+
+    const pMid = new THREE.Mesh(new THREE.BoxGeometry(10.5, 4.5, 10.5), new THREE.MeshLambertMaterial({ color: 0xf1f5f9 }));
+    pMid.position.y = 11.25; palaceGroup.add(pMid);
+
+    const pTop = new THREE.Mesh(new THREE.BoxGeometry(7, 3.2, 7), new THREE.MeshLambertMaterial({ color: 0xe2e8f0 }));
+    pTop.position.y = 15.1; palaceGroup.add(pTop);
+
+    [[-6.8, -6.8], [6.8, -6.8], [-6.8, 6.8], [6.8, 6.8]].forEach(([tx, tz]) => {
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.7, 15, 16), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+      tower.position.set(tx, 7.5, tz); palaceGroup.add(tower);
+    });
+
+    const palaceSign = createRoofSign("🏰 قصر سيئون التاريخي", "#d4af37");
+    palaceSign.position.set(0, 20.5, 0); palaceGroup.add(palaceSign);
+    scene.add(palaceGroup);
+
+    const palaceHit = new THREE.Mesh(new THREE.BoxGeometry(17, 18, 17), new THREE.MeshBasicMaterial({ visible: false }));
+    palaceHit.position.set(0, 9, 0); palaceHit.userData = { key: 'palace' };
+    scene.add(palaceHit); clickableBuildings.push(palaceHit);
+
+    // =========================================================
+    // 3. المعلم الثاني: المدرسة (بتصميم مدرسة متكاملة وساحة وعلم)
+    // =========================================================
+    const schoolGroup = new THREE.Group();
+    schoolGroup.position.set(-34, 0, -32);
+
+    const yard = new THREE.Mesh(new THREE.BoxGeometry(26, 0.35, 22), new THREE.MeshLambertMaterial({ color: 0x94a3b8 }));
+    yard.position.y = 0.18; schoolGroup.add(yard);
+
+    const schoolMain = new THREE.Mesh(new THREE.BoxGeometry(22, 8.5, 10), new THREE.MeshLambertMaterial({ color: 0xfef3c7 }));
+    schoolMain.position.set(0, 4.25, -4); schoolGroup.add(schoolMain);
+
+    const schoolRoof = new THREE.Mesh(new THREE.BoxGeometry(23, 0.9, 11), new THREE.MeshLambertMaterial({ color: 0x1d4ed8 }));
+    schoolRoof.position.set(0, 8.9, -4); schoolGroup.add(schoolRoof);
+
+    for (let wx = -8; wx <= 8; wx += 4) {
+      [2.6, 6.0].forEach(wy => {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.6, 0.3), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        win.position.set(wx, wy, 1.05); schoolGroup.add(win);
+      });
+    }
+
+    const schoolDoor = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.4, 0.4), new THREE.MeshLambertMaterial({ color: 0x1e3a8a }));
+    schoolDoor.position.set(0, 1.7, 1.05); schoolGroup.add(schoolDoor);
+
+    const flagPole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 8.5, 8), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+    flagPole.position.set(7, 4.25, 5.5); schoolGroup.add(flagPole);
+    const flag = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.5, 0.1), new THREE.MeshBasicMaterial({ color: 0xdc2626 }));
+    flag.position.set(8.3, 7.6, 5.5); schoolGroup.add(flag);
+
+    const schoolSign = createRoofSign("🏫 مدرسة قريتكم", "#38bdf8");
+    schoolSign.position.set(0, 13.5, -2); schoolGroup.add(schoolSign);
+    scene.add(schoolGroup);
+
+    const schoolHit = new THREE.Mesh(new THREE.BoxGeometry(26, 12, 22), new THREE.MeshBasicMaterial({ visible: false }));
+    schoolHit.position.set(-34, 6, -32); schoolHit.userData = { key: 'school' };
+    scene.add(schoolHit); clickableBuildings.push(schoolHit);
+
+    // =========================================================
+    // 4. المعلم الثالث: المطعم (واجهة زجاجية + مظلة + طاولات خارجية + لافتة)
+    // =========================================================
+    const restGroup = new THREE.Group();
+    restGroup.position.set(34, 0, -32);
+
+    const patio = new THREE.Mesh(new THREE.BoxGeometry(24, 0.35, 20), new THREE.MeshLambertMaterial({ color: 0x78350f }));
+    patio.position.y = 0.18; restGroup.add(patio);
+
+    const restBody = new THREE.Mesh(new THREE.BoxGeometry(20, 7, 11), new THREE.MeshLambertMaterial({ color: 0xfff7ed }));
+    restBody.position.set(0, 3.5, -3); restGroup.add(restBody);
+
+    const restGlass = new THREE.Mesh(new THREE.BoxGeometry(15, 4.2, 0.3), new THREE.MeshBasicMaterial({ color: 0xfdba74 }));
+    restGlass.position.set(0, 2.3, 2.55); restGroup.add(restGlass);
+
+    const awning = new THREE.Mesh(new THREE.BoxGeometry(20.5, 0.7, 3.8), new THREE.MeshLambertMaterial({ color: 0xea580c }));
+    awning.position.set(0, 5.2, 3.8); awning.rotation.x = 0.22; restGroup.add(awning);
+
+    [-6, 0, 6].forEach(tx => {
+      const table = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 0.22, 16), new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
+      table.position.set(tx, 1.15, 6.8); restGroup.add(table);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.1, 8), new THREE.MeshLambertMaterial({ color: 0x334155 }));
+      leg.position.set(tx, 0.6, 6.8); restGroup.add(leg);
+    });
+
+    const restSign = createRoofSign("🍽️ مطعم المندي الحضرمي", "#f97316");
+    restSign.position.set(0, 11.5, -2); restGroup.add(restSign);
+    scene.add(restGroup);
+
+    const restHit = new THREE.Mesh(new THREE.BoxGeometry(24, 10, 20), new THREE.MeshBasicMaterial({ visible: false }));
+    restHit.position.set(34, 5, -32); restHit.userData = { key: 'restaurant' };
+    scene.add(restHit); clickableBuildings.push(restHit);
+
+    // =========================================================
+    // 5. مجسمات سيارات تتحرك ذاتياً في شوارع المدينة!
+    // =========================================================
+    function createCar(bodyColor = 0xd4af37) {
+      const car = new THREE.Group();
+      // هيكل السيارة
+      const chassis = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, 1.0, 4.6),
+        new THREE.MeshLambertMaterial({ color: bodyColor })
+      );
+      chassis.position.y = 0.8;
+      car.add(chassis);
+
+      // مقصورة الزجاج
+      const cabin = new THREE.Mesh(
+        new THREE.BoxGeometry(2.0, 0.85, 2.3),
+        new THREE.MeshLambertMaterial({ color: 0x0f172a })
+      );
+      cabin.position.set(0, 1.65, -0.2);
+      car.add(cabin);
+
+      // مصابيح أمامية مضيئة
+      [-0.75, 0.75].forEach(lx => {
+        const headlight = new THREE.Mesh(
+          new THREE.BoxGeometry(0.45, 0.28, 0.1),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a })
+        );
+        headlight.position.set(lx, 0.85, 2.32);
+        car.add(headlight);
+      });
+
+      // العجلات الأربع
+      [[-1.2, 1.4], [1.2, 1.4], [-1.2, -1.4], [1.2, -1.4]].forEach(([wx, wz]) => {
+        const wheel = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.45, 0.45, 0.35, 14),
+          new THREE.MeshLambertMaterial({ color: 0x09090b })
+        );
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(wx, 0.45, wz);
+        car.add(wheel);
+      });
+
+      return car;
+    }
+
+    // سيارات تدور في الطريق الدائري وسيارات تسير في الشوارع المستقيمة
+    const ringCars = [
+      { mesh: createCar(0xd4af37), radius: 60, angle: 0, speed: 0.008 },
+      { mesh: createCar(0x38bdf8), radius: 64, angle: 2.1, speed: -0.007 },
+      { mesh: createCar(0xf97316), radius: 60, angle: 4.2, speed: 0.008 },
+      { mesh: createCar(0xf8fafc), radius: 64, angle: 5.3, speed: -0.007 }
+    ];
+    ringCars.forEach(c => scene.add(c.mesh));
+
+    const streetCar1 = createCar(0xef4444);
+    streetCar1.position.set(-100, 0, 3.5);
+    streetCar1.rotation.y = Math.PI / 2;
+    scene.add(streetCar1);
+
+    const streetCar2 = createCar(0x10b981);
+    streetCar2.position.set(3.5, 0, -100);
+    scene.add(streetCar2);
+
+    // =========================================================
+    // 6. مجسم الرجل للتجول في المدينة باللمس أو الأزرار
+    // =========================================================
+    const playerMan = new THREE.Group();
+    const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 2.2, 16), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+    robe.position.y = 1.2; playerMan.add(robe);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 16), new THREE.MeshLambertMaterial({ color: 0xfde68a }));
+    head.position.y = 2.7; playerMan.add(head);
+    const turban = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.14, 10, 20), new THREE.MeshLambertMaterial({ color: 0xd4af37 }));
+    turban.rotation.x = Math.PI / 2; turban.position.y = 2.95; playerMan.add(turban);
+    playerMan.position.set(0, 0, 24);
+    scene.add(playerMan);
+
+    let targetWalkPos = null;
+    window.walkCityMan = function(dx, dz) {
+      targetWalkPos = null;
+      playerMan.position.x = Math.max(-105, Math.min(105, playerMan.position.x + dx));
+      playerMan.position.z = Math.max(-105, Math.min(105, playerMan.position.z + dz));
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' || e.key === 'w') walkCityMan(0, -4);
+      if (e.key === 'ArrowDown' || e.key === 's') walkCityMan(0, 4);
+      if (e.key === 'ArrowLeft' || e.key === 'a') walkCityMan(-4, 0);
+      if (e.key === 'ArrowRight' || e.key === 'd') walkCityMan(4, 0);
+    });
+
+    // =========================================================
+    // 7. التفاعل عند النقر على المدرسة أو المطعم أو القصر ("قريباً")
+    // =========================================================
+    const landmarksData = {
+      palace: {
+        icon: "🏰",
+        title: "قصر سيئون التاريخي",
+        desc: "قاعة القصر الملكية قيد التجهيز، ستُفتتح قريباً لاستقبال السكان وإعلان النتائج.",
+        x: 0, z: 0
+      },
+      school: {
+        icon: "🏫",
+        title: "مدرسة قريتكم",
+        desc: "الفصول الدراسية وساحة المدرسة ستُفتح قريباً لتقديم الدروس والتحديات البرمجية.",
+        x: -34, z: -32
+      },
+      restaurant: {
+        icon: "🍽️",
+        title: "مطعم المندي الحضرمي",
+        desc: "صالة المطعم وجلسات الضيافة قيد التجهيز، ستُفتتح قريباً لجميع سكان القرى.",
+        x: 34, z: -32
+      }
+    };
+
+    let camTarget = null;
+    let lookTarget = null;
+
+    function focusAndShowSoon(key) {
+      const info = landmarksData[key];
+      if (!info) return;
+      lookTarget = new THREE.Vector3(info.x, 4, info.z);
+      camTarget = new THREE.Vector3(info.x, 28, info.z + 36);
+
+      document.getElementById('cs-icon').innerText = info.icon;
+      document.getElementById('cs-title').innerText = info.title;
+      document.getElementById('cs-desc').innerText = info.desc;
+      document.getElementById('coming-soon-modal').classList.remove('hidden');
+    }
+
+    function closeComingSoon() {
+      document.getElementById('coming-soon-modal').classList.add('hidden');
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', e => { downPos = { x: e.clientX, y: e.clientY }; });
+    renderer.domElement.addEventListener('pointerup', e => {
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 7) return;
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+
+      const hits = raycaster.intersectObjects(clickableBuildings);
+      if (hits.length > 0) {
+        focusAndShowSoon(hits[0].object.userData.key);
+        return;
+      }
+
+      const gHits = raycaster.intersectObject(ground);
+      if (gHits.length > 0) {
+        targetWalkPos = new THREE.Vector3(gHits[0].point.x, 0, gHits[0].point.z);
+      }
+    });
+
+    // =========================================================
+    // 8. حلقة الحركة المستمرة (حركة السيارات الذاتية + الكاميرا)
+    // =========================================================
+    let step = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      step += 0.05;
+
+      // حركة السيارات الدائرية حول المدينة
+      ringCars.forEach(c => {
+        c.angle += c.speed;
+        const nx = Math.cos(c.angle) * c.radius;
+        const nz = Math.sin(c.angle) * c.radius;
+        c.mesh.position.set(nx, 0, nz);
+        c.mesh.rotation.y = -c.angle + (c.speed > 0 ? 0 : Math.PI);
+      });
+
+      // حركة السيارات في الشوارع المتقاطعة (مع تجنب الدوار الأوسط)
+      streetCar1.position.x += 0.35;
+      if (streetCar1.position.x > -22 && streetCar1.position.x < 22) streetCar1.position.x = 22;
+      if (streetCar1.position.x > 115) streetCar1.position.x = -115;
+
+      streetCar2.position.z += 0.32;
+      if (streetCar2.position.z > -22 && streetCar2.position.z < 22) streetCar2.position.z = 22;
+      if (streetCar2.position.z > 115) streetCar2.position.z = -115;
+
+      // مشي الرجل باللمس
+      if (targetWalkPos) {
+        if (playerMan.position.distanceTo(targetWalkPos) > 0.3) {
+          playerMan.position.lerp(targetWalkPos, 0.07);
+          playerMan.position.y = Math.abs(Math.sin(step * 4)) * 0.18;
+        } else {
+          playerMan.position.copy(targetWalkPos);
+          playerMan.position.y = 0;
+          targetWalkPos = null;
+        }
+      }
+
+      if (camTarget && lookTarget) {
+        camera.position.lerp(camTarget, 0.06);
+        controls.target.lerp(lookTarget, 0.06);
+        if (camera.position.distanceTo(camTarget) < 0.5) { camTarget = null; lookTarget = null; }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
