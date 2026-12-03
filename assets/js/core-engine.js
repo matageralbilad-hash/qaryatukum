@@ -1,16 +1,11 @@
-// =========================================================
-// المحرك المشترك لمشروع قريتكم (نسخة الإنتاج النظيفة — بدون أي بيانات تجريبية)
-// =========================================================
-
 const VILLAGES_LIST = [
-  { id: "alnusoor", name: "قرية النسور", icon: "👑", file: "zones/harat/harat-alnusoor.html", desc: "قرية النخبة والمجالس العامرة" },
-  { id: "alsuqoor", name: "قرية الصقور", icon: "🦅", file: "zones/harat/harat-alsuqoor.html", desc: "قرية التحدي والهمم العالية" },
-  { id: "allahab", name: "قرية اللهب", icon: "🔥", file: "zones/harat/harat-allahab.html", desc: "القرية المتصدرة في النشاط والتفاعل" },
-  { id: "alamaliqa", name: "قرية العمالقة", icon: "⚡", file: "zones/harat/harat-4.html", desc: "قرية أصحاب الإنجازات الكبيرة" },
-  { id: "altafaul", name: "قرية التفاعل", icon: "🎯", file: "zones/harat/harat-5.html", desc: "مقر المسابقات والفعاليات الكبرى" }
+  { id: "alnusoor", name: "قرية النسور", icon: "👑", file: "zones/harat/harat-alnusoor.html", desc: "قرية النخبة والمجالس العامرة", locked: false },
+  { id: "alsuqoor", name: "قرية الصقور", icon: "🦅", file: "zones/harat/harat-alsuqoor.html", desc: "قرية التحدي والهمم العالية", locked: false },
+  { id: "allahab", name: "قرية اللهب", icon: "🔥", file: "zones/harat/harat-allahab.html", desc: "القرية المتصدرة في النشاط والتفاعل", locked: false },
+  { id: "alamaliqa", name: "قرية العمالقة", icon: "⚡", file: "zones/harat/harat-4.html", desc: "قرية أصحاب الإنجازات الكبيرة", locked: false },
+  { id: "altafaul", name: "قرية التفاعل", icon: "🔒", file: "zones/harat/harat-5.html", desc: "مغلقة حالياً حتى مسابقة الافتتاح", locked: true }
 ];
 
-// مصفوفة فارغة تماماً — يتم تعبئتها لحظياً من Firebase Realtime Database فقط
 let LIVE_CITIZENS = [];
 
 function getVillageFileByName(villageName) {
@@ -37,7 +32,6 @@ function isGuestUser() {
   return !getLoggedUser();
 }
 
-// رسم بيت حضرمي موحد وعادل لجميع الأعضاء الحقيقيين
 function createFairHadramiHouse(extraFloors = 0, isOnline = false) {
   const group = new THREE.Group();
   const totalFloors = 3 + extraFloors;

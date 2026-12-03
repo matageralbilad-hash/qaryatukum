@@ -19,25 +19,25 @@
     </div>
 
     <div class="bg-emerald-500/10 border border-emerald-400/30 rounded-2xl p-4 mb-5 flex items-center justify-between">
-      <span class="text-xs text-emerald-200 font-bold">رصيدك الحالي بالدولار الحقيقي:</span>
-      <span id="pay-balance" class="text-2xl font-black text-emerald-400">$15.00</span>
+      <span class="text-xs text-emerald-200 font-bold">رصيدك الحالي بالدولار:</span>
+      <span id="pay-balance" class="text-2xl font-black text-emerald-400">$10.00</span>
     </div>
 
-    <p class="text-xs text-slate-300 mb-3 font-bold">اختر وسيلة الدفع المناسبة (سيتم تفعيل بوابات الدفع الحقيقية لاحقاً):</p>
+    <p class="text-xs text-slate-300 mb-3 font-bold">اختر وسيلة الدفع المناسبة:</p>
 
     <div class="space-y-2.5 text-xs mb-5">
-      <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer border border-amber-400/40">
+      <a href="card-checkout.html" class="glass-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer border border-amber-400/40 block">
         <div class="flex items-center gap-3">
           <span class="text-2xl">💳</span>
           <div>
             <p class="font-bold text-white">البطاقات البنكية (Visa / MasterCard)</p>
-            <p class="text-[10px] text-slate-400">دفع مباشر وآمن بالدولار ($)</p>
+            <p class="text-[10px] text-slate-400">اضغط للانتقال إلى صفحة الدفع المستقلة</p>
           </div>
         </div>
-        <span class="text-amber-300 font-bold">متاح</span>
-      </div>
+        <span class="text-amber-300 font-bold">متاح ←</span>
+      </a>
 
-      <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
+      <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between opacity-75">
         <div class="flex items-center gap-3">
           <span class="text-2xl">🏦</span>
           <div>
@@ -59,9 +59,6 @@
     </div>
   </div>
 
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <script src="assets/js/firebase-config.js"></script>
   <script src="assets/js/store-data.js"></script>
   <script>
     document.getElementById('pay-balance').innerText = `$${getDollarBalance().toFixed(2)}`;

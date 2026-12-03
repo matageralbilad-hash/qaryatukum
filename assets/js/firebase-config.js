@@ -1,7 +1,3 @@
-// =========================================================
-// إعدادات والربط الحقيقي مع Firebase Realtime Database (hara-engine)
-// =========================================================
-
 const firebaseConfig = {
   apiKey: "AIzaSyCiK3ZOCTZihr3ZbsJM4b3P3DmpPauCM1M",
   authDomain: "hara-engine.firebaseapp.com",
@@ -28,12 +24,10 @@ function sanitizeUserKey(username) {
     .replace(/[.#$\[\]]/g, '_');
 }
 
-// توحيد بيانات كل مواطن قادم من Firebase / ManyChat
 function normalizeCitizenRecord(key, raw, index) {
   const rawName = (raw && raw.username) ? String(raw.username).trim() : String(key);
   const username = rawName.startsWith('@') ? rawName : '@' + rawName;
   const residentialVillages = ["قرية النسور", "قرية الصقور", "قرية اللهب", "قرية العمالقة"];
-  // إذا لم يحدد ManyChat اسم القرية، يتم توزيعه تلقائياً وبالتساوي على القرى الأربع
   const village = (raw && raw.village && residentialVillages.includes(raw.village))
     ? raw.village
     : residentialVillages[index % residentialVillages.length];
@@ -50,7 +44,6 @@ function normalizeCitizenRecord(key, raw, index) {
   };
 }
 
-// الاستماع اللحظي لجميع المواطنين الحقيقيين في /citizens
 function listenToVerifiedHouses(callback) {
   if (!db) {
     callback([]);
@@ -60,14 +53,12 @@ function listenToVerifiedHouses(callback) {
     const data = snapshot.val() || {};
     const entries = Object.entries(data);
     const list = entries.map(([key, val], idx) => normalizeCitizenRecord(key, val, idx));
-    // ترتيب حسب الأحدث بناءً على createdAt
     list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     if (typeof LIVE_CITIZENS !== 'undefined') LIVE_CITIZENS = list;
     callback(list);
   });
 }
 
-// جلب بيانات مواطن واحد بالاسم من Firebase
 function fetchSingleCitizen(username, callback) {
   if (!db) { callback(null); return; }
   const key = sanitizeUserKey(username);
@@ -80,7 +71,6 @@ function fetchSingleCitizen(username, callback) {
   }).catch(() => callback(null));
 }
 
-// حفظ ومزامنة أثاث بيت المستخدم في Firebase
 function syncSaveUserFurniture(username, itemIds) {
   const key = sanitizeUserKey(username);
   const allLocal = JSON.parse(localStorage.getItem('qaryatkom_houses_furniture') || '{}');
@@ -90,6 +80,9 @@ function syncSaveUserFurniture(username, itemIds) {
 
   if (db) {
     db.ref(`houses_furniture/${key}`).set(allLocal[cleanUser]);
+    if (allLocal[cleanUser].includes('item_floor')) {
+      db.ref(`citizens/${key}/extraFloors`).set(1);
+    }
   }
 }
 

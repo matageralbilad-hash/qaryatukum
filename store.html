@@ -22,7 +22,7 @@
       <div class="flex items-center gap-2.5">
         <a href="payment.html" class="glass-card px-3.5 py-2 rounded-xl text-xs font-black text-emerald-400 flex items-center gap-1.5">
           <span>💵 رصيدك:</span>
-          <span id="store-balance">$15.00</span>
+          <span id="store-balance">$10.00</span>
           <span class="text-[10px] text-slate-400">(شحن +)</span>
         </a>
         <a id="my-house-link" href="house.html" class="glass-card px-3.5 py-2 rounded-xl text-xs font-bold text-amber-300">🏛️ بيتي</a>
@@ -67,12 +67,12 @@
     </aside>
   </main>
 
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="assets/js/firebase-config.js"></script>
   <script src="assets/js/store-data.js"></script>
   <script>
-    const currentUser = localStorage.getItem('qaryatkom_user') || "ضيف";
+    const currentUser = localStorage.getItem('qaryatkom_user') || "@ali_dev";
     document.getElementById('store-user-subtitle').innerText = `تجهيز وتزيين بيت (${currentUser}) بالدولار الحقيقي ($)`;
     document.getElementById('my-house-link').href = `house.html?user=${encodeURIComponent(currentUser)}`;
 

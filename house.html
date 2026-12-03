@@ -11,10 +11,8 @@
 </head>
 <body class="bg-[#1b1410] text-white overflow-hidden select-none">
 
-  <!-- حاوية مشهد الغرفة ثلاثية الأبعاد -->
   <div id="room-canvas" class="fixed inset-0 w-screen h-screen z-0"></div>
 
-  <!-- الشريط العلوي -->
   <header class="fixed top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center gap-3 pointer-events-auto">
       <div class="w-11 h-11 rounded-xl gold-gradient flex items-center justify-center text-slate-950 font-black text-2xl">🏛️</div>
@@ -29,7 +27,7 @@
 
     <div class="flex items-center gap-2 pointer-events-auto">
       <a href="payment.html" class="glass-panel hover:border-emerald-400 px-3.5 py-2.5 rounded-2xl text-xs font-black text-emerald-400">
-        💵 <span id="house-usd-balance">$15.00</span>
+        💵 <span id="house-usd-balance">$10.00</span>
       </a>
 
       <a href="store.html" class="glass-panel hover:border-amber-400 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-amber-300 flex items-center gap-1">
@@ -43,14 +41,12 @@
     </div>
   </header>
 
-  <!-- تلميح التحكم حسب الجهاز -->
   <div class="fixed top-24 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
     <div class="glass-panel rounded-full px-4 py-1.5 text-[11px] text-amber-200 whitespace-nowrap">
-      📱 في الجوال: المس أي مكان في أرضية الغرفة ليمشي الرجل إليه • 💻 في اللابتوب: استخدم الأزرار أو الأسهم
+      📱 المس أي مكان في أرضية الغرفة ليمشي الرجل إليه • 🚩 إذا اشتريت علماً اضغط على العلم أو زره لاختيار الدولة
     </div>
   </div>
 
-  <!-- اللوحة اليمنى: المتواجدون في البيت الآن -->
   <aside class="hidden md:flex fixed top-28 right-3 bottom-24 w-72 z-20 flex-col gap-3 pointer-events-none">
     <div class="glass-panel rounded-3xl p-4 pointer-events-auto">
       <h2 class="text-sm font-black text-emerald-400 mb-2.5 flex items-center gap-1.5">
@@ -61,13 +57,12 @@
     </div>
   </aside>
 
-  <!-- اللوحة اليسرى: دردشة الغرفة المباشرة -->
   <aside class="fixed bottom-20 md:bottom-24 left-3 right-3 md:right-auto md:w-80 z-20 pointer-events-none">
     <div class="glass-panel rounded-3xl p-3.5 pointer-events-auto flex flex-col">
       <div class="text-xs font-black text-amber-300 border-b border-slate-800 pb-1.5 mb-2">💬 سوالف أهل البيت</div>
       <div id="majlis-chat-box" class="space-y-1.5 overflow-y-auto custom-scroll text-xs max-h-32 pr-1">
         <div class="bg-amber-500/10 border border-amber-400/20 rounded-xl p-2 text-amber-200">
-          ✨ أهلاً بك! الغرفة فارغة وجاهزة للتزيين من زر "زيّن بيتك".
+          ✨ أهلاً بك! جهّز غرفتك من زر "زيّن بيتك" واختر أثاثك وغرفة القيمز.
         </div>
       </div>
       <div class="flex gap-1.5 mt-2">
@@ -77,16 +72,18 @@
     </div>
   </aside>
 
-  <!-- الشريط السفلي: زر "زيّن بيتك" + أزرار تحريك الرجل للابتوب (تختفي في الجوال لأن الجوال باللمس) -->
   <nav class="fixed bottom-3 left-3 right-3 z-20 flex items-center justify-center pointer-events-none">
     <div class="glass-panel rounded-2xl p-2 flex items-center gap-2 overflow-x-auto max-w-full pointer-events-auto">
       <button id="decorate-btn" onclick="openDecorateModal()" class="gold-gradient text-slate-950 font-black text-xs px-4 py-2 rounded-xl shadow-md hover:scale-105 transition flex items-center gap-1.5 whitespace-nowrap">
         <span>✨</span> زيّن بيتك (شراء أثاث)
       </button>
 
-      <!-- أزرار التحكم للابتوب / الشاشات الكبيرة -->
+      <button id="choose-flag-btn" onclick="openFlagModal()" class="hidden px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-xs font-bold text-cyan-200 whitespace-nowrap">
+        🚩 اختيار دولة العلم
+      </button>
+
       <div class="hidden md:flex items-center gap-1.5 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-700 text-xs">
-        <span class="text-amber-300 font-bold text-[11px]">تحريك الرجل (لابتوب):</span>
+        <span class="text-amber-300 font-bold text-[11px]">تحريك الرجل:</span>
         <button onclick="moveManByStep(0, -1.5)" class="px-2.5 py-1 bg-slate-800 hover:bg-amber-500/30 rounded font-bold">▲</button>
         <button onclick="moveManByStep(0, 1.5)" class="px-2.5 py-1 bg-slate-800 hover:bg-amber-500/30 rounded font-bold">▼</button>
         <button onclick="moveManByStep(-1.5, 0)" class="px-2.5 py-1 bg-slate-800 hover:bg-amber-500/30 rounded font-bold">◄</button>
@@ -99,13 +96,12 @@
     </div>
   </nav>
 
-  <!-- نافذة "زيّن بيتك" -->
   <div id="decorate-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 md:p-6">
     <div class="glass-panel w-full max-w-3xl rounded-3xl border border-amber-400/40 flex flex-col max-h-[86vh] overflow-hidden">
       <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/70">
         <div>
           <h2 class="text-base md:text-lg font-black gold-text">✨ زيّن غرفتك الحضرمية</h2>
-          <p class="text-xs text-slate-300 mt-0.5">اختر الأثاث أو الطابق الإضافي؛ سيتم تحويله إلى سلتك في المتجر</p>
+          <p class="text-xs text-slate-300 mt-0.5">اختر الأثاث أو غرفة القيمز أو العلم؛ سيتم تحويله إلى سلتك في المتجر</p>
         </div>
         <button onclick="closeDecorateModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">✕</button>
       </div>
@@ -113,7 +109,7 @@
       <div id="decorate-items-grid" class="p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 overflow-y-auto custom-scroll"></div>
 
       <div class="p-3.5 bg-slate-900/90 border-t border-slate-800 flex items-center justify-between">
-        <span class="text-xs text-slate-300">القطع المختارة تذهب لسلة المتجر لإتمام الدفع بالدولار ($)</span>
+        <span class="text-xs text-slate-300">القطع المختارة تذهب لسلة المتجر لإتمام الشراء بالدولار ($)</span>
         <a href="store.html" class="gold-gradient text-slate-950 font-black text-xs px-4 py-2 rounded-xl">
           فتح السلة في المتجر 🛒
         </a>
@@ -121,7 +117,17 @@
     </div>
   </div>
 
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <div id="flag-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-5 border border-cyan-400/40">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+        <h3 class="text-base font-black text-cyan-300">🚩 اختر علم دولتك</h3>
+        <button onclick="document.getElementById('flag-modal').classList.add('hidden')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div id="countries-flag-grid" class="grid grid-cols-2 gap-2 max-h-72 overflow-y-auto custom-scroll pr-1 text-xs"></div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="assets/js/firebase-config.js"></script>
   <script src="assets/js/store-data.js"></script>
@@ -132,7 +138,7 @@
     const loggedUser = getActiveDisplayName();
 
     let houseOwner = {
-      id: "قيد التحقق",
+      id: "1",
       username: requestedUser.startsWith('@') ? requestedUser : '@' + requestedUser,
       village: "قرية اللهب",
       villageFile: "zones/harat/harat-allahab.html",
@@ -140,27 +146,21 @@
       items: []
     };
 
-    // جلب بيانات صاحب البيت الحقيقية من Firebase Realtime Database
     if (typeof fetchSingleCitizen === 'function') {
       fetchSingleCitizen(requestedUser, (citizen) => {
         if (citizen) {
           houseOwner = citizen;
           document.getElementById('house-owner-title').innerText = `بيت ${citizen.username}`;
           document.getElementById('house-meta').innerText = `بيت رقم #${citizen.id} • ${citizen.village} ✅`;
-        } else {
-          document.getElementById('house-meta').innerText = `⚠️ هذا الحساب لم يُبنَ له بيت بعد (تابع وعلّق على الريلز)`;
         }
       });
     }
 
     const isMyOwnHouse = loggedUser.toLowerCase() === houseOwner.username.toLowerCase();
-
     document.getElementById('house-owner-title').innerText = `بيت ${houseOwner.username}`;
     document.getElementById('house-meta').innerText = `بيت رقم #${houseOwner.id} • ${houseOwner.village}`;
     document.getElementById('house-usd-balance').innerText = `$${getDollarBalance().toFixed(2)}`;
     document.getElementById('house-cart-count').innerText = getCart().length;
-
-    // زر التزيين ظاهر دائماً
 
     function exitHouseToVillage() {
       window.location.href = houseOwner.villageFile || "index.html";
@@ -205,11 +205,24 @@
       alert(`تمت إضافة "${itemName}" إلى سلة المشتريات في المتجر بنجاح!`);
     }
 
-    // =========================================================
-    // بناء غرفة واحدة مضيئة وفارغة تماماً بدون أي بقعة سوداء
-    // =========================================================
+    function openFlagModal() {
+      document.getElementById('countries-flag-grid').innerHTML = AVAILABLE_COUNTRIES.map(c => `
+        <button onclick="selectHouseFlag('${c.code}')" class="glass-card rounded-xl p-2.5 flex items-center gap-2 text-right hover:border-cyan-400">
+          <span class="text-xl">${c.flag}</span>
+          <span class="font-bold text-white">${c.name}</span>
+        </button>
+      `).join('');
+      document.getElementById('flag-modal').classList.remove('hidden');
+    }
+
+    function selectHouseFlag(code) {
+      setUserSelectedCountry(houseOwner.username, code);
+      document.getElementById('flag-modal').classList.add('hidden');
+      location.reload();
+    }
+
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x2c2119); // خلفية دافئة مضيئة
+    scene.background = new THREE.Color(0x2c2119);
 
     const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 200);
     camera.position.set(0, 10.5, 15.5);
@@ -226,27 +239,24 @@
     controls.maxDistance = 22;
     controls.target.set(0, 1.5, 0);
 
-    // إضاءة شاملة قوية تمنع أي ظلام أو بقعة سوداء داخل الغرفة
     const hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x8d6e63, 1.15);
     scene.add(hemiLight);
-
     const dirLight = new THREE.DirectionalLight(0xfff3cd, 0.75);
     dirLight.position.set(8, 16, 10);
     scene.add(dirLight);
 
-    // أرضية الغرفة المضيئة النظيفة (خشب/طين مصقول فاتح)
-    const floorGeo = new THREE.BoxGeometry(16, 0.4, 16);
-    const floorMat = new THREE.MeshLambertMaterial({ color: 0xc89d74 });
-    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
-    floorMesh.position.y = 0;
+    const floorMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(16, 0.4, 16),
+      new THREE.MeshLambertMaterial({ color: 0xc89d74 })
+    );
     scene.add(floorMesh);
 
-    // إطار أبيض حضرمي لأرضية الغرفة
-    const borderGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(16.05, 0.42, 16.05));
-    const borderLine = new THREE.LineSegments(borderGeo, new THREE.LineBasicMaterial({ color: 0xf8fafc }));
+    const borderLine = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(16.05, 0.42, 16.05)),
+      new THREE.LineBasicMaterial({ color: 0xf8fafc })
+    );
     scene.add(borderLine);
 
-    // الجدران الثلاثة للغرفة الواحدة بلون طيني فاتح ونوافذ حضرمية بيضاء
     const wallMat = new THREE.MeshLambertMaterial({ color: 0xd6ad85 });
     const backWall = new THREE.Mesh(new THREE.BoxGeometry(16, 7.5, 0.4), wallMat);
     backWall.position.set(0, 3.75, -8);
@@ -260,39 +270,27 @@
     rightWall.position.set(8, 3.75, 0);
     scene.add(rightWall);
 
-    // نوافذ حضرمية مضيئة على الجدار الخلفي
     [-3.5, 0, 3.5].forEach(wx => {
       const winFrame = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.8, 0.46), new THREE.MeshBasicMaterial({ color: 0xffffff }));
       winFrame.position.set(wx, 4.2, -7.98);
       scene.add(winFrame);
-
       const winPane = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.3, 0.5), new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
       winPane.position.set(wx, 4.2, -7.98);
       scene.add(winPane);
     });
 
-    // باب الخروج الخشبي الفاتح في الزاوية الخلفية اليسرى مع لافتة خروج
     const door = new THREE.Mesh(new THREE.BoxGeometry(2.4, 4.5, 0.48), new THREE.MeshLambertMaterial({ color: 0x78350f }));
     door.position.set(-6.2, 2.25, -7.95);
     scene.add(door);
 
-    // =========================================================
-    // مجسم الرجل (الشخصية) + التحريك باللمس في الجوال وبالأزرار/الأسهم في اللابتوب
-    // =========================================================
     function createManCharacter(robeColor = 0xffffff, turbanColor = 0xd4af37) {
       const man = new THREE.Group();
       const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 2.1, 16), new THREE.MeshLambertMaterial({ color: robeColor }));
-      robe.position.y = 1.25;
-      man.add(robe);
-
+      robe.position.y = 1.25; man.add(robe);
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), new THREE.MeshLambertMaterial({ color: 0xfde68a }));
-      head.position.y = 2.65;
-      man.add(head);
-
+      head.position.y = 2.65; man.add(head);
       const turban = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.14, 10, 20), new THREE.MeshLambertMaterial({ color: turbanColor }));
-      turban.rotation.x = Math.PI / 2;
-      turban.position.y = 2.9;
-      man.add(turban);
+      turban.rotation.x = Math.PI / 2; turban.position.y = 2.9; man.add(turban);
       return man;
     }
 
@@ -300,15 +298,6 @@
     activeMan.position.set(0, 0.2, 2.5);
     scene.add(activeMan);
 
-    // إذا كان زائراً يظهر صاحب البيت واقفاً للترحيب به
-    let hostMan = null;
-    if (!isMyOwnHouse) {
-      hostMan = createManCharacter(0xfef3c7, 0x059669);
-      hostMan.position.set(-2.2, 0.2, -3.5);
-      scene.add(hostMan);
-    }
-
-    // حلقة هدف خضراء/ذهبية تظهر عند لمس الأرضية في الجوال
     const touchTargetRing = new THREE.Mesh(
       new THREE.RingGeometry(0.45, 0.7, 24),
       new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
@@ -319,18 +308,11 @@
     scene.add(touchTargetRing);
 
     let targetWalkPos = null;
-
-    function clampRoomPos(val) {
-      return Math.max(-6.8, Math.min(6.8, val));
-    }
-
+    function clampRoomPos(val) { return Math.max(-6.8, Math.min(6.8, val)); }
     function checkDoorExit() {
-      if (activeMan.position.x < -4.8 && activeMan.position.z < -6.3) {
-        exitHouseToVillage();
-      }
+      if (activeMan.position.x < -4.8 && activeMan.position.z < -6.3) exitHouseToVillage();
     }
 
-    // التحريك بالخطوات (للابتوب: الأزرار الظاهرة + أسهم الكيبورد)
     window.moveManByStep = function(dx, dz) {
       targetWalkPos = null;
       touchTargetRing.visible = false;
@@ -339,30 +321,175 @@
       checkDoorExit();
     };
 
-    window.addEventListener('keydown', (e) => {
-      if (document.activeElement.tagName === 'INPUT') return;
-      if (e.key === 'ArrowUp' || e.key === 'w') moveManByStep(0, -1.2);
-      if (e.key === 'ArrowDown' || e.key === 's') moveManByStep(0, 1.2);
-      if (e.key === 'ArrowLeft' || e.key === 'a') moveManByStep(-1.2, 0);
-      if (e.key === 'ArrowRight' || e.key === 'd') moveManByStep(1.2, 0);
-    });
+    const purchasedItems = getHouseFurnitureForUser(houseOwner.username);
+    let clickableFlagMesh = null;
 
-    // التحريك باللمس المباشر على أرضية الغرفة (للجوال والتابلت)
+    if (purchasedItems.includes('item_carpet')) {
+      const carpet = new THREE.Mesh(
+        new THREE.BoxGeometry(6.8, 0.08, 14.5),
+        new THREE.MeshLambertMaterial({ color: 0x991b1b })
+      );
+      carpet.position.set(0, 0.22, 0);
+      scene.add(carpet);
+
+      const carpetTrim = new THREE.Mesh(
+        new THREE.BoxGeometry(7.1, 0.06, 14.8),
+        new THREE.MeshLambertMaterial({ color: 0xd4af37 })
+      );
+      carpetTrim.position.set(0, 0.21, 0);
+      scene.add(carpetTrim);
+    }
+
+    if (purchasedItems.includes('item_sofa')) {
+      const sofaGroup = new THREE.Group();
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.85, 1.8), new THREE.MeshLambertMaterial({ color: 0xd4af37 }));
+      seat.position.y = 0.65; sofaGroup.add(seat);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.2, 0.45), new THREE.MeshLambertMaterial({ color: 0xb45309 }));
+      back.position.set(0, 1.35, -0.68); sofaGroup.add(back);
+      sofaGroup.position.set(0, 0, -6.2);
+      scene.add(sofaGroup);
+    }
+
+    if (purchasedItems.includes('item_bed')) {
+      const bedGroup = new THREE.Group();
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.7, 4.8), new THREE.MeshLambertMaterial({ color: 0x78350f }));
+      frame.position.y = 0.55; bedGroup.add(frame);
+      const mattress = new THREE.Mesh(new THREE.BoxGeometry(2.95, 0.45, 4.5), new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
+      mattress.position.y = 1.05; bedGroup.add(mattress);
+      const pillow = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.28, 0.85), new THREE.MeshLambertMaterial({ color: 0x38bdf8 }));
+      pillow.position.set(0, 1.35, -1.6); bedGroup.add(pillow);
+      bedGroup.position.set(5.4, 0, -4.6);
+      scene.add(bedGroup);
+    }
+
+    if (purchasedItems.includes('item_secret_led')) {
+      const ledMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+      const stripBack = new THREE.Mesh(new THREE.BoxGeometry(15.6, 0.16, 0.16), ledMat);
+      stripBack.position.set(0, 7.2, -7.75);
+      scene.add(stripBack);
+      const stripLeft = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 15.6), ledMat);
+      stripLeft.position.set(-7.75, 7.2, 0);
+      scene.add(stripLeft);
+      const stripRight = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 15.6), ledMat);
+      stripRight.position.set(7.75, 7.2, 0);
+      scene.add(stripRight);
+      const glowLight = new THREE.PointLight(0xfef08a, 0.9, 18);
+      glowLight.position.set(0, 6.8, 0);
+      scene.add(glowLight);
+    }
+
+    if (purchasedItems.includes('item_flag')) {
+      document.getElementById('choose-flag-btn').classList.remove('hidden');
+      const selectedCountry = getUserSelectedCountry(houseOwner.username);
+
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 5.5, 12), new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
+      pole.position.set(-6.5, 2.95, 4.5);
+      scene.add(pole);
+
+      const fCanvas = document.createElement('canvas');
+      fCanvas.width = 256; fCanvas.height = 160;
+      const fctx = fCanvas.getContext('2d');
+      fctx.fillStyle = selectedCountry.colors[0]; fctx.fillRect(0, 0, 256, 54);
+      fctx.fillStyle = selectedCountry.colors[1]; fctx.fillRect(0, 54, 256, 52);
+      fctx.fillStyle = selectedCountry.colors[2]; fctx.fillRect(0, 106, 256, 54);
+      fctx.fillStyle = "rgba(0,0,0,0.45)";
+      fctx.fillRect(40, 55, 176, 50);
+      fctx.fillStyle = "#ffffff";
+      fctx.font = "bold 26px Cairo, sans-serif";
+      fctx.textAlign = "center"; fctx.textBaseline = "middle";
+      fctx.fillText(selectedCountry.name, 128, 80);
+
+      clickableFlagMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.8, 1.75),
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(fCanvas), side: THREE.DoubleSide })
+      );
+      clickableFlagMesh.position.set(-5.1, 4.7, 4.5);
+      scene.add(clickableFlagMesh);
+    }
+
+    if (purchasedItems.includes('item_gaming_room')) {
+      const gamingGroup = new THREE.Group();
+      gamingGroup.position.set(-4.8, 0.2, -1.2);
+
+      const pad = new THREE.Mesh(
+        new THREE.BoxGeometry(5.2, 0.18, 5.6),
+        new THREE.MeshLambertMaterial({ color: 0x0f172a })
+      );
+      pad.position.y = 0.09;
+      gamingGroup.add(pad);
+
+      const neonBorder = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(5.25, 0.2, 5.65)),
+        new THREE.LineBasicMaterial({ color: 0x00d2ff })
+      );
+      neonBorder.position.y = 0.1;
+      gamingGroup.add(neonBorder);
+
+      const desk = new THREE.Mesh(
+        new THREE.BoxGeometry(1.6, 0.18, 4.2),
+        new THREE.MeshLambertMaterial({ color: 0x1e293b })
+      );
+      desk.position.set(-1.6, 1.6, 0);
+      gamingGroup.add(desk);
+
+      const screenFrame = new THREE.Mesh(
+        new THREE.BoxGeometry(0.18, 1.4, 2.8),
+        new THREE.MeshBasicMaterial({ color: 0x0284c7 })
+      );
+      screenFrame.position.set(-1.9, 2.55, 0);
+      gamingGroup.add(screenFrame);
+
+      const screenGlow = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.6, 1.25),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      screenGlow.rotation.y = Math.PI / 2;
+      screenGlow.position.set(-1.8, 2.55, 0);
+      gamingGroup.add(screenGlow);
+
+      const psConsole = new THREE.Mesh(
+        new THREE.BoxGeometry(0.35, 0.85, 0.25),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
+      );
+      psConsole.position.set(-1.5, 2.1, 1.65);
+      gamingGroup.add(psConsole);
+
+      const psBlueStrip = new THREE.Mesh(
+        new THREE.BoxGeometry(0.37, 0.82, 0.06),
+        new THREE.MeshBasicMaterial({ color: 0x00d2ff })
+      );
+      psBlueStrip.position.set(-1.5, 2.1, 1.65);
+      gamingGroup.add(psBlueStrip);
+
+      const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.25, 1.1), new THREE.MeshLambertMaterial({ color: 0x0369a1 }));
+      chairSeat.position.set(-0.1, 0.95, 0);
+      gamingGroup.add(chairSeat);
+      const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1.6, 1.05), new THREE.MeshLambertMaterial({ color: 0x0284c7 }));
+      chairBack.position.set(0.4, 1.75, 0);
+      gamingGroup.add(chairBack);
+
+      const bluePointLight = new THREE.PointLight(0x00d2ff, 1.6, 12);
+      bluePointLight.position.set(-1.0, 3.6, 0);
+      gamingGroup.add(bluePointLight);
+
+      scene.add(gamingGroup);
+    }
+
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerStart = { x: 0, y: 0 };
 
-    renderer.domElement.addEventListener('pointerdown', (e) => {
-      pointerStart = { x: e.clientX, y: e.clientY };
-    });
-
+    renderer.domElement.addEventListener('pointerdown', (e) => { pointerStart = { x: e.clientX, y: e.clientY }; });
     renderer.domElement.addEventListener('pointerup', (e) => {
-      // التمييز بين السحب لتدوير الكاميرا وبين اللمسة السريعة للمشي
       if (Math.hypot(e.clientX - pointerStart.x, e.clientY - pointerStart.y) > 8) return;
-
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
+
+      if (clickableFlagMesh && raycaster.intersectObject(clickableFlagMesh).length > 0) {
+        openFlagModal();
+        return;
+      }
 
       const hits = raycaster.intersectObject(floorMesh);
       if (hits.length > 0) {
@@ -375,48 +502,6 @@
       }
     });
 
-    // =========================================================
-    // عرض الأثاث الذي اشتراه صاحب البيت فقط (في الوضع الطبيعي يكون فارغاً تماماً)
-    // =========================================================
-
-    // دالة احتياطية في حال لم يتم تحديث ملف store-data.js في المتصفح
-    if (typeof getHouseFurnitureForUser !== 'function') {
-      window.getHouseFurnitureForUser = function(username) {
-        const clean = (username || "@ali_dev").trim().toLowerCase();
-        const allHousesData = JSON.parse(localStorage.getItem('qaryatkom_houses_furniture') || '{}');
-        return allHousesData[clean] || [];
-      };
-    }
-    const purchasedItems = getHouseFurnitureForUser(houseOwner.username);
-
-
-    if (purchasedItems.includes('item_carpet')) {
-      const carpet = new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.08, 9.5), new THREE.MeshLambertMaterial({ color: 0xb91c1c }));
-      carpet.position.y = 0.22;
-      scene.add(carpet);
-    }
-    if (purchasedItems.includes('item_sofa')) {
-      const sofa = new THREE.Mesh(new THREE.BoxGeometry(7.5, 1.1, 2.0), new THREE.MeshLambertMaterial({ color: 0xd4af37 }));
-      sofa.position.set(0, 0.75, -5.8);
-      scene.add(sofa);
-    }
-    if (purchasedItems.includes('item_bed')) {
-      const bed = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.0, 4.8), new THREE.MeshLambertMaterial({ color: 0x1d4ed8 }));
-      bed.position.set(5.2, 0.7, -4.5);
-      scene.add(bed);
-    }
-    if (purchasedItems.includes('item_dallah')) {
-      const dallah = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.45, 0.9, 16), new THREE.MeshLambertMaterial({ color: 0xfcd34d }));
-      dallah.position.set(0, 0.65, 0);
-      scene.add(dallah);
-    }
-    if (purchasedItems.includes('item_lantern')) {
-      const lantern = new THREE.Mesh(new THREE.OctahedronGeometry(0.6, 0), new THREE.MeshBasicMaterial({ color: 0xfde047 }));
-      lantern.position.set(0, 6.2, 0);
-      scene.add(lantern);
-    }
-
-    // الدردشة داخل الغرفة
     function sendMajlisMessage() {
       const inp = document.getElementById('chat-msg-input');
       const val = inp.value.trim();
@@ -434,11 +519,9 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    // حلقة الحركة المستمرة
     let walkAnim = 0;
     function animate() {
       requestAnimationFrame(animate);
-
       if (targetWalkPos) {
         const dist = activeMan.position.distanceTo(targetWalkPos);
         if (dist > 0.15) {
@@ -453,7 +536,6 @@
           checkDoorExit();
         }
       }
-
       controls.update();
       renderer.render(scene, camera);
     }
