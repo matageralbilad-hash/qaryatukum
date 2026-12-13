@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>قريتكم | المتجر الرسمي وسلة المشتريات ($)</title>
+  <link rel="icon" type="image/jpeg" href="assets/img/logo.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
@@ -12,7 +13,7 @@
   <header class="sticky top-0 z-30 glass-panel border-b border-amber-400/20 px-4 py-3">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center text-slate-950 font-black text-xl">🛍️</div>
+        <img src="assets/img/logo.jpg" alt="قريتكم" class="w-10 h-10 rounded-xl object-cover border border-amber-400/50" />
         <div>
           <h1 class="text-base md:text-lg font-black gold-text">متجر قريتكم الرسمي</h1>
           <p id="store-user-subtitle" class="text-xs text-slate-400">تجهيز وتزيين بيتك الخاص بالدولار الحقيقي ($)</p>
@@ -35,7 +36,7 @@
     <section class="lg:col-span-2 space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-lg font-black text-amber-300">✨ قطع الأثاث وتوسعة البيت</h2>
-        <span class="text-xs text-slate-400">تُضاف لبيتك أنت فقط عند الشراء</span>
+        <span class="text-xs text-slate-400">تُحفظ تلقائياً في السحابة (Firebase)</span>
       </div>
       <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
     </section>
@@ -56,7 +57,7 @@
           <span id="cart-total" class="font-black text-lg text-emerald-400">$0.00</span>
         </div>
 
-        <button onclick="checkoutCart()" class="w-full gold-gradient text-slate-950 font-black text-sm py-3 rounded-2xl shadow-lg hover:opacity-95 transition">
+        <button id="checkout-btn" onclick="checkoutCart()" class="w-full gold-gradient text-slate-950 font-black text-sm py-3 rounded-2xl shadow-lg hover:opacity-95 transition">
           ✅ إتمام الشراء وتجهيز بيتي
         </button>
 
@@ -137,7 +138,7 @@
     function handleAddCart(id) { addToCart(id); refreshStoreUI(); }
     function handleRemoveCart(idx) { removeFromCart(idx); refreshStoreUI(); }
 
-    function checkoutCart() {
+    async function checkoutCart() {
       const cart = getCart();
       if (cart.length === 0) { alert("السلة فارغة! أضف قطع أثاث أولاً."); return; }
       const total = cart.reduce((sum, i) => sum + i.price, 0);
@@ -150,14 +151,22 @@
         return;
       }
 
-      setDollarBalance(balance - total);
-      addFurnitureToUserHouse(currentUser, cart.map(i => i.id));
+      const btn = document.getElementById('checkout-btn');
+      btn.disabled = true;
+      btn.innerText = "⏳ جاري الحفظ في السحابة...";
+
+      const newBalance = balance - total;
+      setDollarBalance(newBalance);
+      await addFurnitureToUserHouse(currentUser, cart.map(i => i.id), newBalance);
       clearCart();
       refreshStoreUI();
-      alert(`🎉 تم الشراء بنجاح! تم إرسال الأثاث إلى بيت (${currentUser}) فقط.`);
+      alert(`🎉 تم الشراء بنجاح! تم حفظ جميع تعديلات بيت (${currentUser}) سحابياً.`);
       window.location.href = `house.html?user=${encodeURIComponent(currentUser)}`;
     }
 
+    if (typeof listenToUserHouseState === 'function') {
+      listenToUserHouseState(currentUser, () => refreshStoreUI());
+    }
     refreshStoreUI();
   </script>
 </body>

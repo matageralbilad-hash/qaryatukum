@@ -12,25 +12,25 @@ const STORE_ITEMS = [
     id: "item_sofa",
     category: "أثاث المجلس",
     name: "كنبة مريحة لنفرين",
-    desc: "كنبة مزدوجة مريحة بتصميم عصري أنيق لاستقبال ضيفك.",
+    desc: "كنبة كبيرة وفخمة لنفرين يمكنك توجيه الرجل للجلوس عليها والاستراحة!",
     price: 7.00,
     icon: "🛋️",
-    badge: "نفرين"
+    badge: "قابلة للجلوس"
   },
   {
     id: "item_floor",
     category: "توسعة البناء",
     name: "إضافة طابق",
-    desc: "يرفع بناء بيتك طابقاً إضافياً في القرية وعلى الخريطة العامة.",
+    desc: "يرفع بناء بيتك طابقاً إضافياً في القرية ويقرّب بيتك من مركز القرية!",
     price: 10.00,
     icon: "🏛️",
-    badge: "توسعة"
+    badge: "توسعة VIP"
   },
   {
     id: "item_flag",
     category: "الهوية والأعلام",
     name: "إضافة علم",
-    desc: "اختر علم دولتك ليُرفع في غرفتك وفوق سطح بيتك (اضغط لاختيار الدولة).",
+    desc: "اختر علم دولتك ليُرفع في غرفتك وفوق بيتك في القرية (اضغط لاختيار الدولة).",
     price: 2.00,
     icon: "🚩",
     badge: "اختر دولتك"
@@ -57,10 +57,10 @@ const STORE_ITEMS = [
     id: "item_gaming_room",
     category: "غرف الألعاب",
     name: "إنشاء غرفة قيمز ولادية زرقاء خيالية للعب البلايستيشن",
-    desc: "ركن قيمز متكامل بإضاءة زرقاء خيالية، شاشة عريضة، مكتب، وجهاز PlayStation.",
+    desc: "غرفة مستقلة كاملة باللون الأزرق بجانب غرفتك، مجهزة بشاشة وجهاز PlayStation!",
     price: 20.00,
     icon: "🎮",
-    badge: "أسطوري"
+    badge: "غرفة مستقلة"
   }
 ];
 
@@ -88,7 +88,12 @@ function getDollarBalance() {
 }
 
 function setDollarBalance(val) {
-  localStorage.setItem('qaryatkom_usd_balance', Number(val).toFixed(2));
+  const num = Number(val);
+  localStorage.setItem('qaryatkom_usd_balance', num.toFixed(2));
+  const savedUser = localStorage.getItem('qaryatkom_user');
+  if (savedUser && typeof syncSaveUserBalance === 'function') {
+    syncSaveUserBalance(savedUser, num);
+  }
 }
 
 function getCart() {
@@ -116,33 +121,40 @@ function clearCart() {
 
 function getHouseFurnitureForUser(username) {
   const clean = (username || "@ali_dev").trim().toLowerCase();
+  const formatted = clean.startsWith('@') ? clean : '@' + clean;
   const allHousesData = JSON.parse(localStorage.getItem('qaryatkom_houses_furniture') || '{}');
-  return allHousesData[clean] || [];
+  return allHousesData[formatted] || allHousesData[clean] || [];
 }
 
-function addFurnitureToUserHouse(username, itemIds) {
+async function addFurnitureToUserHouse(username, itemIds, newBalance) {
   const clean = (username || "@ali_dev").trim().toLowerCase();
+  const formatted = clean.startsWith('@') ? clean : '@' + clean;
   const allHousesData = JSON.parse(localStorage.getItem('qaryatkom_houses_furniture') || '{}');
-  const current = allHousesData[clean] || [];
-  allHousesData[clean] = Array.from(new Set([...current, ...itemIds]));
+  const current = allHousesData[formatted] || [];
+  allHousesData[formatted] = Array.from(new Set([...current, ...itemIds]));
   localStorage.setItem('qaryatkom_houses_furniture', JSON.stringify(allHousesData));
 
-  if (typeof syncSaveUserFurniture === 'function') {
-    syncSaveUserFurniture(username, itemIds);
+  if (typeof syncSaveUserPurchase === 'function') {
+    await syncSaveUserPurchase(formatted, itemIds, newBalance !== undefined ? newBalance : getDollarBalance());
   }
 }
 
 function getUserSelectedCountry(username) {
   const clean = (username || "@ali_dev").trim().toLowerCase();
+  const formatted = clean.startsWith('@') ? clean : '@' + clean;
   const flagsMap = JSON.parse(localStorage.getItem('qaryatkom_user_flags') || '{}');
-  return flagsMap[clean] || AVAILABLE_COUNTRIES[0];
+  return flagsMap[formatted] || flagsMap[clean] || AVAILABLE_COUNTRIES[0];
 }
 
 function setUserSelectedCountry(username, countryCode) {
   const clean = (username || "@ali_dev").trim().toLowerCase();
+  const formatted = clean.startsWith('@') ? clean : '@' + clean;
   const country = AVAILABLE_COUNTRIES.find(c => c.code === countryCode) || AVAILABLE_COUNTRIES[0];
   const flagsMap = JSON.parse(localStorage.getItem('qaryatkom_user_flags') || '{}');
-  flagsMap[clean] = country;
+  flagsMap[formatted] = country;
   localStorage.setItem('qaryatkom_user_flags', JSON.stringify(flagsMap));
+  if (typeof syncSaveUserCountry === 'function') {
+    syncSaveUserCountry(formatted, country);
+  }
   return country;
 }

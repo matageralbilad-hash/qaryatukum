@@ -32,6 +32,12 @@ function normalizeCitizenRecord(key, raw, index) {
     ? raw.village
     : residentialVillages[index % residentialVillages.length];
 
+  const itemsArr = (raw && Array.isArray(raw.furniture)) ? raw.furniture : [];
+  const extraFloors = (raw && raw.extraFloors) ? Number(raw.extraFloors) : 0;
+  const upgradesCount = (raw && raw.upgradesCount !== undefined)
+    ? Number(raw.upgradesCount)
+    : (itemsArr.length + extraFloors);
+
   return {
     id: (raw && raw.id) ? raw.id : (index + 1),
     username: username,
@@ -39,7 +45,10 @@ function normalizeCitizenRecord(key, raw, index) {
     villageFile: typeof getVillageFileByName === 'function' ? getVillageFileByName(village) : "zones/harat/harat-allahab.html",
     points: (raw && raw.points) ? Number(raw.points) : 100,
     online: Boolean(raw && raw.online),
-    extraFloors: (raw && raw.extraFloors) ? Number(raw.extraFloors) : 0,
+    extraFloors: extraFloors,
+    upgradesCount: upgradesCount,
+    flag: (raw && raw.flag) ? raw.flag : null,
+    balance: (raw && raw.balance !== undefined) ? Number(raw.balance) : 10.00,
     createdAt: (raw && raw.createdAt) ? Number(raw.createdAt) : Date.now()
   };
 }
@@ -71,37 +80,112 @@ function fetchSingleCitizen(username, callback) {
   }).catch(() => callback(null));
 }
 
-function syncSaveUserFurniture(username, itemIds) {
+// حفظ ومزامنة جميع التعديلات (الأثاث + عدد الطوابق + الرصيد) بشكل دائم في Firebase
+async function syncSaveUserPurchase(username, boughtItemIds, newBalance) {
   const key = sanitizeUserKey(username);
-  const allLocal = JSON.parse(localStorage.getItem('qaryatkom_houses_furniture') || '{}');
   const cleanUser = username.startsWith('@') ? username.toLowerCase() : '@' + username.toLowerCase();
-  allLocal[cleanUser] = Array.from(new Set([...(allLocal[cleanUser] || []), ...itemIds]));
+
+  // حفظ محلي فوري
+  const allLocal = JSON.parse(localStorage.getItem('qaryatkom_houses_furniture') || '{}');
+  const mergedLocal = Array.from(new Set([...(allLocal[cleanUser] || []), ...boughtItemIds]));
+  allLocal[cleanUser] = mergedLocal;
   localStorage.setItem('qaryatkom_houses_furniture', JSON.stringify(allLocal));
 
-  if (db) {
-    db.ref(`houses_furniture/${key}`).set(allLocal[cleanUser]);
-    if (allLocal[cleanUser].includes('item_floor')) {
-      db.ref(`citizens/${key}/extraFloors`).set(1);
-    }
+  const addedFloors = boughtItemIds.filter(id => id === 'item_floor').length;
+  const floorsMap = JSON.parse(localStorage.getItem('qaryatkom_houses_floors') || '{}');
+  floorsMap[cleanUser] = (floorsMap[cleanUser] || 0) + addedFloors;
+  localStorage.setItem('qaryatkom_houses_floors', JSON.stringify(floorsMap));
+
+  if (!db || !key) return;
+
+  try {
+    const furnRef = db.ref(`houses_furniture/${key}`);
+    const snap = await furnRef.once('value');
+    const existingRemote = Array.isArray(snap.val()) ? snap.val() : [];
+    const finalItems = Array.from(new Set([...existingRemote, ...mergedLocal]));
+    await furnRef.set(finalItems);
+
+    const citizenRef = db.ref(`citizens/${key}`);
+    const cSnap = await citizenRef.once('value');
+    const cVal = cSnap.val() || {};
+    const currentFloors = Number(cVal.extraFloors || 0);
+    const updatedFloors = currentFloors + addedFloors;
+
+    await citizenRef.update({
+      username: cleanUser,
+      furniture: finalItems,
+      extraFloors: updatedFloors,
+      upgradesCount: finalItems.length + updatedFloors,
+      balance: Number(newBalance.toFixed(2))
+    });
+  } catch (e) {
+    console.error("Firebase Sync Error:", e);
   }
 }
 
-function listenToUserHouseFurniture(username, callback) {
-  const cleanUser = username.startsWith('@') ? username.toLowerCase() : '@' + username.toLowerCase();
-  const allLocal = JSON.parse(localStorage.getItem('qaryatkom_houses_furniture') || '{}');
-  callback(allLocal[cleanUser] || []);
+function syncSaveUserCountry(username, countryObj) {
+  if (!db || !username) return;
+  const key = sanitizeUserKey(username);
+  db.ref(`citizens/${key}`).update({ flag: countryObj }).catch(() => {});
+  db.ref(`houses_flags/${key}`).set(countryObj).catch(() => {});
+}
 
-  if (db) {
-    const key = sanitizeUserKey(username);
-    db.ref(`houses_furniture/${key}`).on('value', (snap) => {
-      if (snap.exists()) {
-        const items = snap.val() || [];
-        allLocal[cleanUser] = items;
-        localStorage.setItem('qaryatkom_houses_furniture', JSON.stringify(allLocal));
-        callback(items);
+function syncSaveUserBalance(username, newBalance) {
+  if (!db || !username) return;
+  const key = sanitizeUserKey(username);
+  db.ref(`citizens/${key}`).update({ balance: Number(newBalance).toFixed(2) * 1 }).catch(() => {});
+}
+
+// الاستماع السحابي الشامل لحالة البيت (الأثاث + الطوابق + العلم) لضمان بقاء التعديلات حتى بعد حذف بيانات المتصفح
+function listenToUserHouseState(username, callback) {
+  const cleanUser = username.startsWith('@') ? username.toLowerCase() : '@' + username.toLowerCase();
+  const key = sanitizeUserKey(username);
+
+  const localFurn = JSON.parse(localStorage.getItem('qaryatkom_houses_furniture') || '{}')[cleanUser] || [];
+  const localFloors = JSON.parse(localStorage.getItem('qaryatkom_houses_floors') || '{}')[cleanUser] || 0;
+  const localFlag = JSON.parse(localStorage.getItem('qaryatkom_user_flags') || '{}')[cleanUser] || null;
+
+  let currentState = {
+    items: localFurn,
+    extraFloors: localFloors,
+    flag: localFlag
+  };
+  callback(currentState);
+
+  if (!db || !key) return;
+
+  db.ref(`houses_furniture/${key}`).on('value', (snap) => {
+    if (snap.exists() && Array.isArray(snap.val())) {
+      const remoteItems = snap.val();
+      currentState.items = Array.from(new Set([...currentState.items, ...remoteItems]));
+      const allLocal = JSON.parse(localStorage.getItem('qaryatkom_houses_furniture') || '{}');
+      allLocal[cleanUser] = currentState.items;
+      localStorage.setItem('qaryatkom_houses_furniture', JSON.stringify(allLocal));
+      callback({ ...currentState });
+    }
+  });
+
+  db.ref(`citizens/${key}`).on('value', (snap) => {
+    if (snap.exists()) {
+      const val = snap.val() || {};
+      if (Array.isArray(val.furniture)) {
+        currentState.items = Array.from(new Set([...currentState.items, ...val.furniture]));
       }
-    });
-  }
+      if (val.extraFloors !== undefined) {
+        currentState.extraFloors = Number(val.extraFloors);
+        const floorsMap = JSON.parse(localStorage.getItem('qaryatkom_houses_floors') || '{}');
+        floorsMap[cleanUser] = currentState.extraFloors;
+        localStorage.setItem('qaryatkom_houses_floors', JSON.stringify(floorsMap));
+      }
+      if (val.flag) {
+        currentState.flag = val.flag;
+        const flagsMap = JSON.parse(localStorage.getItem('qaryatkom_user_flags') || '{}');
+        flagsMap[cleanUser] = val.flag;
+        localStorage.setItem('qaryatkom_user_flags', JSON.stringify(flagsMap));
+      }
+      callback({ ...currentState });
+    }
+  });
 }
 
 function sendRealtimeChat(roomPath, sender, text) {

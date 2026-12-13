@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>قريتكم | 🦅 قرية الصقور</title>
+  <link rel="icon" type="image/jpeg" href="../../assets/img/logo.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -14,7 +15,8 @@
   <div id="hara-canvas" class="fixed inset-0 w-screen h-screen z-0"></div>
 
   <header class="fixed top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-    <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center gap-3 pointer-events-auto">
+    <div class="glass-panel rounded-2xl px-4 py-2 flex items-center gap-3 pointer-events-auto">
+      <img src="../../assets/img/logo.jpg" alt="قريتكم" class="w-10 h-10 rounded-xl object-cover border border-amber-400/50" />
       <div>
         <h1 class="text-base md:text-lg font-black gold-text">🦅 قرية الصقور</h1>
         <p class="text-xs text-slate-300 mt-0.5">قرية التحدي والهمم العالية بين الجيران</p>
@@ -37,7 +39,7 @@
 
   <aside class="hidden lg:flex fixed top-28 right-3 bottom-24 w-72 z-20 flex-col pointer-events-none">
     <div class="glass-panel rounded-3xl p-4 flex-1 flex flex-col overflow-hidden pointer-events-auto">
-      <h2 class="text-sm font-black text-emerald-400 mb-2">🟢 المتواجدون الآن</h2>
+      <h2 class="text-sm font-black text-emerald-400 mb-2">🟢 السكان (الأعلى تطويراً الأقرب للمركز)</h2>
       <div id="online-neighbors-list" class="space-y-2 overflow-y-auto custom-scroll text-xs flex-1 pr-1"></div>
     </div>
   </aside>
@@ -84,7 +86,7 @@
 
   <nav class="fixed bottom-3 left-3 right-3 z-20 flex items-center justify-center pointer-events-none">
     <div class="glass-panel rounded-2xl p-2 flex items-center gap-1.5 overflow-x-auto max-w-full pointer-events-auto">
-      <a href="../city.html" class="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs font-black text-rose-300 whitespace-nowrap">🔒 المدينة</a>
+      <a href="../city.html" class="px-3 py-1.5 rounded-xl bg-amber-500/25 border border-amber-400/50 text-xs font-black text-amber-300 whitespace-nowrap">🏰 المدينة</a>
       <a href="harat-alnusoor.html" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 whitespace-nowrap">👑 النسور</a>
       <a href="harat-alsuqoor.html" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 whitespace-nowrap">🦅 الصقور</a>
       <a href="harat-allahab.html" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 whitespace-nowrap">🔥 اللهب</a>

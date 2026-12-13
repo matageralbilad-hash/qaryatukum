@@ -42,6 +42,8 @@ export default async function handler(req, res) {
                     online: true,
                     points: 100,
                     balance: 10.00,
+                    extraFloors: 0,
+                    upgradesCount: 0,
                     createdAt: Date.now()
                   })
                 });

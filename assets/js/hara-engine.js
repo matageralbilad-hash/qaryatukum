@@ -4,9 +4,9 @@ function initVillageWorld(config) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(config.skyColor || 0x1a1510);
-  scene.fog = new THREE.FogExp2(config.skyColor || 0x1a1510, 0.0028);
+  scene.fog = new THREE.FogExp2(config.skyColor || 0x1a1510, 0.0026);
 
-  const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 500);
+  const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 520);
   camera.position.set(0, 58, 86);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -17,10 +17,10 @@ function initVillageWorld(config) {
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.maxPolarAngle = Math.PI / 2.1;
-  controls.minDistance = 18;
-  controls.maxDistance = 180;
+  controls.minDistance = 16;
+  controls.maxDistance = 190;
 
-  scene.add(new THREE.AmbientLight(0xffeedd, 0.85));
+  scene.add(new THREE.AmbientLight(0xffeedd, 0.88));
   const sun = new THREE.DirectionalLight(0xffe4b5, 0.95);
   sun.position.set(70, 130, 60);
   scene.add(sun);
@@ -28,7 +28,7 @@ function initVillageWorld(config) {
   const VILLAGE_RADIUS = 115;
   const ground = new THREE.Mesh(
     new THREE.CircleGeometry(VILLAGE_RADIUS, 72),
-    new THREE.MeshLambertMaterial({ color: 0xd4b48c })
+    new THREE.MeshLambertMaterial({ color: 0xd9b991 })
   );
   ground.rotation.x = -Math.PI / 2;
   scene.add(ground);
@@ -52,7 +52,7 @@ function initVillageWorld(config) {
 
   const plazaOuter = new THREE.Mesh(
     new THREE.CylinderGeometry(17, 17.4, 0.25, 48),
-    new THREE.MeshLambertMaterial({ color: 0xc29b6e })
+    new THREE.MeshLambertMaterial({ color: 0xc8a378 })
   );
   plazaOuter.position.y = 0.12;
   scene.add(plazaOuter);
@@ -170,7 +170,15 @@ function initVillageWorld(config) {
     }
     clickableMeshes = [];
 
-    const houses = liveCitizens.filter(c => c.village === config.villageName);
+    // ترتيب البيوت بحيث تظهر البيوت ذات الطوابق والتحديثات الكثيرة في الحلقات الأقرب للمركز!
+    const houses = liveCitizens
+      .filter(c => c.village === config.villageName)
+      .sort((a, b) => {
+        const scoreA = (a.extraFloors || 0) * 100 + (a.upgradesCount || 0) * 20 + (a.points || 0);
+        const scoreB = (b.extraFloors || 0) * 100 + (b.upgradesCount || 0) * 20 + (b.points || 0);
+        return scoreB - scoreA;
+      });
+
     document.getElementById('village-stats').innerText = `🏛️ ${houses.length} بيت حقيقي • 🟢 ${houses.filter(h => h.online).length} متصل`;
 
     const listBox = document.getElementById('online-neighbors-list');
@@ -182,14 +190,15 @@ function initVillageWorld(config) {
           تابع وعلّق على الريلز ليُبنى أول بيت هنا تلقائياً!
         </div>`;
     } else {
-      listBox.innerHTML = houses.map(p => `
+      listBox.innerHTML = houses.map((p, idx) => `
         <div class="glass-card rounded-xl p-2.5 flex items-center justify-between">
           <div>
             <p class="font-bold text-white flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full ${p.online ? 'bg-emerald-400 online-dot' : 'bg-slate-500'} inline-block"></span>
               ${p.username}
+              ${(p.extraFloors > 0) ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">🏢 ${1 + p.extraFloors} طوابق</span>` : ''}
             </p>
-            <p class="text-[10px] text-slate-400">بيت رقم #${p.id}</p>
+            <p class="text-[10px] text-slate-400">بيت رقم #${p.id} ${idx < 3 && (p.extraFloors > 0 || p.upgradesCount > 0) ? '• ⭐ قرب المركز' : ''}</p>
           </div>
           <a href="../../house.html?user=${encodeURIComponent(p.username)}" class="px-2.5 py-1 rounded-lg gold-gradient text-slate-950 font-black text-[10px]">دخول البيت 🚪</a>
         </div>
@@ -199,20 +208,20 @@ function initVillageWorld(config) {
     let ringIdx = 0;
     let angleCursor = 0;
     houses.forEach((house) => {
-      let radius = 23 + ringIdx * 5.2;
-      let stepAngle = 4.6 / radius;
+      let radius = 23 + ringIdx * 6.0;
+      let stepAngle = 5.4 / radius;
       angleCursor += stepAngle;
 
       if (angleCursor >= Math.PI * 2) {
         angleCursor = 0;
         ringIdx++;
-        radius = 23 + ringIdx * 5.2;
+        radius = 23 + ringIdx * 6.0;
       }
 
       let hx = Math.cos(angleCursor) * radius;
       let hz = Math.sin(angleCursor) * radius;
 
-      if (hz > 14 && Math.abs(hx) < 6.5) {
+      if (hz > 14 && Math.abs(hx) < 7.0) {
         angleCursor += stepAngle * 2;
         hx = Math.cos(angleCursor) * radius;
         hz = Math.sin(angleCursor) * radius;
@@ -221,16 +230,23 @@ function initVillageWorld(config) {
       house.x = hx;
       house.z = hz;
 
-      const hGroup = createFairHadramiHouse(house.extraFloors || 0, house.online);
+      const hGroup = createFairHadramiHouse(
+        house.extraFloors || 0,
+        house.online,
+        house.username,
+        house.upgradesCount || 0,
+        house.flag || null
+      );
       hGroup.position.set(hx, 0, hz);
       hGroup.lookAt(0, 0, 0);
       housesGroup.add(hGroup);
 
+      const hitHeight = (1 + (house.extraFloors || 0)) * 1.65 + 2.0;
       const hitBox = new THREE.Mesh(
-        new THREE.BoxGeometry(3.4, 5.2, 3.4),
+        new THREE.BoxGeometry(3.8, hitHeight, 3.8),
         new THREE.MeshBasicMaterial({ visible: false })
       );
-      hitBox.position.set(hx, 2.5, hz);
+      hitBox.position.set(hx, hitHeight / 2, hz);
       hitBox.userData = { house };
       housesGroup.add(hitBox);
       clickableMeshes.push(hitBox);
@@ -246,7 +262,7 @@ function initVillageWorld(config) {
   }
 
   const marker = new THREE.Mesh(
-    new THREE.RingGeometry(2.3, 3.0, 32),
+    new THREE.RingGeometry(2.5, 3.2, 32),
     new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
   );
   marker.rotation.x = -Math.PI / 2;
@@ -270,9 +286,9 @@ function initVillageWorld(config) {
       const house = houseHits[0].object.userData.house;
       marker.position.set(house.x, 0.25, house.z);
       marker.visible = true;
-      targetManPos = new THREE.Vector3(house.x > 0 ? house.x - 2.5 : house.x + 2.5, 0.25, house.z);
+      targetManPos = new THREE.Vector3(house.x > 0 ? house.x - 2.8 : house.x + 2.8, 0.25, house.z);
       document.getElementById('sel-house-owner').innerText = house.username;
-      document.getElementById('sel-house-meta').innerText = `بيت رقم #${house.id} • ${config.villageName}`;
+      document.getElementById('sel-house-meta').innerText = `بيت رقم #${house.id} • ${1 + (house.extraFloors || 0)} طابق • ${config.villageName}`;
       document.getElementById('sel-house-enter').href = `../../house.html?user=${encodeURIComponent(house.username)}`;
       document.getElementById('hara-house-card').classList.remove('hidden');
       return;

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>قريتكم | الخريطة العامة والقرى الحضرمية التفاعلية</title>
+  <link rel="icon" type="image/jpeg" href="assets/img/logo.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -14,10 +15,8 @@
   <div id="world-canvas" class="fixed inset-0 w-screen h-screen z-0"></div>
 
   <header class="fixed top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-    <div class="glass-panel rounded-2xl px-4 py-2.5 flex items-center gap-3 pointer-events-auto">
-      <div class="w-11 h-11 rounded-xl gold-gradient flex items-center justify-center text-slate-950 font-black text-2xl shadow-lg">
-        ق
-      </div>
+    <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center gap-3 pointer-events-auto">
+      <img src="assets/img/logo.jpg" alt="قريتكم" class="w-11 h-11 rounded-xl object-cover border border-amber-400/50 shadow-lg" />
       <div>
         <div class="flex items-center gap-2">
           <h1 class="text-base md:text-lg font-black gold-text leading-tight">قريتكم</h1>
@@ -33,11 +32,11 @@
       </div>
     </div>
 
-    <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center gap-2 w-full md:w-[360px] order-3 md:order-2 pointer-events-auto">
+    <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center gap-2 w-full md:w-[340px] order-3 md:order-2 pointer-events-auto">
       <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
       </svg>
-      <input id="global-search" type="text" placeholder="ابحث عن اسم حسابك (@username) للدخول لبيتك..."
+      <input id="global-search" type="text" placeholder="ابحث عن حسابك (@username)..."
         class="bg-transparent border-none outline-none text-sm text-white placeholder-slate-400 w-full" />
       <button onclick="handleSearch()" class="gold-gradient text-slate-950 font-extrabold text-xs px-3.5 py-1.5 rounded-xl hover:opacity-90 transition shrink-0">
         دخول
@@ -45,25 +44,30 @@
     </div>
 
     <div class="flex items-center gap-2 order-2 md:order-3 pointer-events-auto">
-      <button onclick="openFullMapModal()" class="glass-panel hover:border-cyan-400 rounded-2xl px-3.5 py-2.5 flex items-center gap-1.5 text-xs font-black text-cyan-300 transition">
+      <button onclick="openFullMapModal()" class="glass-panel hover:border-cyan-400 rounded-2xl px-3 py-2.5 flex items-center gap-1.5 text-xs font-black text-cyan-300 transition">
         <span>🗺️</span>
         <span>رؤية كل شيء</span>
       </button>
 
-      <a href="payment.html" title="اضغط لشحن الرصيد وطرق الدفع" class="glass-panel hover:border-emerald-400 rounded-2xl px-3.5 py-2.5 flex items-center gap-1.5 text-xs font-black text-emerald-400 transition">
+      <a href="zones/supporters.html" class="glass-panel hover:border-amber-400 rounded-2xl px-3 py-2.5 flex items-center gap-1 text-xs font-black text-amber-300 transition">
+        <span>🏅</span>
+        <span class="hidden sm:inline">الداعمون</span>
+      </a>
+
+      <a href="payment.html" title="شحن الرصيد" class="glass-panel hover:border-emerald-400 rounded-2xl px-3 py-2.5 flex items-center gap-1 text-xs font-black text-emerald-400 transition">
         <span>💵</span>
         <span id="usd-balance">$10.00</span>
       </a>
 
-      <a href="store.html" class="glass-panel hover:border-amber-400 text-amber-300 font-bold text-xs md:text-sm px-3.5 py-2.5 rounded-2xl transition flex items-center gap-1.5 relative">
+      <a href="store.html" class="glass-panel hover:border-amber-400 text-amber-300 font-bold text-xs px-3 py-2.5 rounded-2xl transition flex items-center gap-1 relative">
         <span>🛍️</span>
-        <span>المتجر</span>
+        <span class="hidden sm:inline">المتجر</span>
         <span id="cart-badge" class="hidden -top-1.5 -left-1.5 absolute w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center">0</span>
       </a>
 
-      <button onclick="openModal('auth-modal')" class="gold-gradient text-slate-950 font-black text-xs md:text-sm px-4 py-2.5 rounded-2xl shadow-lg hover:scale-105 transition flex items-center gap-1.5">
+      <button onclick="openModal('auth-modal')" class="gold-gradient text-slate-950 font-black text-xs px-3.5 py-2.5 rounded-2xl shadow-lg hover:scale-105 transition flex items-center gap-1">
         <span>🔑</span>
-        <span id="nav-username">ضيف (تسجيل الدخول)</span>
+        <span id="nav-username">دخول</span>
       </button>
     </div>
   </header>
@@ -75,6 +79,10 @@
         <span class="text-[10px] text-slate-400">تحديث لحظي</span>
       </div>
       <div class="space-y-1.5 text-xs">
+        <a href="zones/city.html" class="glass-card rounded-xl p-2 flex items-center justify-between block border border-amber-400/40 bg-amber-500/10">
+          <span class="font-black text-amber-300">🏰 المدينة المركزية</span>
+          <span class="text-[10px] text-emerald-300 font-bold">مفتوحة ←</span>
+        </a>
         <a href="zones/harat/harat-alnusoor.html" class="glass-card rounded-xl p-2 flex items-center justify-between block">
           <span class="font-bold text-white">👑 قرية النسور</span>
           <span id="count-alnusoor" class="text-[10px] text-amber-300">0 بيت ←</span>
@@ -128,15 +136,15 @@
       <div class="flex items-center gap-3">
         <div id="sel-icon" class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-2xl">🏛️</div>
         <div>
-          <h3 id="sel-title" class="font-black text-base text-amber-300">قرية النسور</h3>
-          <p id="sel-subtitle" class="text-xs text-slate-300 mt-0.5">0 بيت حقيقي</p>
-          <p id="sel-extra" class="text-[11px] text-cyan-300 mt-0.5">انقر للتصفح والدخول للقرية</p>
+          <h3 id="sel-title" class="font-black text-base text-amber-300">المدينة المركزية</h3>
+          <p id="sel-subtitle" class="text-xs text-slate-300 mt-0.5">القصر، المطعم، السوبر ماركت، والداعمون</p>
+          <p id="sel-extra" class="text-[11px] text-cyan-300 mt-0.5">انقر للدخول والتصفح</p>
         </div>
       </div>
       <button onclick="closeSelectionCard()" class="text-slate-400 hover:text-white text-lg px-1">✕</button>
     </div>
     <div class="grid grid-cols-2 gap-2 mt-3.5">
-      <a id="sel-primary-btn" href="zones/harat/harat-alnusoor.html" class="gold-gradient text-slate-950 font-black text-xs py-2.5 rounded-xl text-center hover:opacity-95 transition">
+      <a id="sel-primary-btn" href="zones/city.html" class="gold-gradient text-slate-950 font-black text-xs py-2.5 rounded-xl text-center hover:opacity-95 transition">
         🚀 دخول وتصفح الآن
       </a>
       <button onclick="closeSelectionCard()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs py-2.5 rounded-xl border border-slate-600 transition">
@@ -147,9 +155,9 @@
 
   <nav class="fixed bottom-3 left-3 right-3 z-20 flex items-center justify-center pointer-events-none">
     <div class="glass-panel rounded-2xl p-2 flex items-center gap-1.5 overflow-x-auto max-w-full pointer-events-auto">
-      <button onclick="showLockedNotice('المدينة المركزية', 'يتم تطويرها وستجهز قريباً بإذن الله!')" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-xs font-black text-rose-300 whitespace-nowrap transition flex items-center gap-1">
-        <span>🔒</span> المدينة (قريباً)
-      </button>
+      <a href="zones/city.html" class="px-3.5 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/50 text-xs font-black text-amber-300 whitespace-nowrap transition flex items-center gap-1">
+        <span>🏰</span> المدينة
+      </a>
       <span class="text-slate-600 mx-0.5">|</span>
       <a href="zones/harat/harat-alnusoor.html" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-purple-500/25 border border-slate-700 text-xs font-bold text-slate-200 whitespace-nowrap transition">👑 النسور</a>
       <a href="zones/harat/harat-alsuqoor.html" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-cyan-500/25 border border-slate-700 text-xs font-bold text-slate-200 whitespace-nowrap transition">🦅 الصقور</a>
@@ -195,10 +203,11 @@
             <text x="400" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="#be123c">مقفلة للمسابقة</text>
           </g>
 
-          <g class="cursor-pointer" onclick="showLockedNotice('المدينة المركزية', 'يتم تطويرها وستجهز قريباً!')">
+          <!-- المدينة مفتوحة الآن -->
+          <g class="cursor-pointer" onclick="window.location.href='zones/city.html'">
             <circle cx="400" cy="250" r="85" fill="#d97724" stroke="#7c3f11" stroke-width="8" />
-            <text x="400" y="242" text-anchor="middle" font-size="26" font-weight="900" fill="#ffffff">🔒 المدينة</text>
-            <text x="400" y="272" text-anchor="middle" font-size="13" font-weight="700" fill="#fef3c7">يتم تطويرها قريباً</text>
+            <text x="400" y="242" text-anchor="middle" font-size="26" font-weight="900" fill="#ffffff">🏰 المدينة</text>
+            <text x="400" y="272" text-anchor="middle" font-size="13" font-weight="700" fill="#fef3c7">القصر • المطعم • السوبر ماركت</text>
           </g>
 
           <g class="cursor-pointer" onclick="window.location.href='zones/harat/harat-allahab.html'">
@@ -221,7 +230,7 @@
     <div class="glass-panel w-full max-w-sm rounded-3xl p-6 border-2 border-rose-500/50 text-center">
       <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-4xl mb-3">🔒</div>
       <h3 id="locked-title" class="text-lg font-black text-rose-300">منطقة مقفلة</h3>
-      <p id="locked-desc" class="text-xs text-slate-200 mt-2 leading-relaxed">يتم تطويرها وستجهز قريباً</p>
+      <p id="locked-desc" class="text-xs text-slate-200 mt-2 leading-relaxed">مغلقة حالياً</p>
       <button onclick="closeModal('locked-modal')" class="mt-5 w-full gold-gradient text-slate-950 font-black text-xs py-3 rounded-xl">حسناً</button>
     </div>
   </div>
@@ -308,7 +317,7 @@
     scene.add(wall);
 
     const zonesConfig = [
-      { id: "city", name: "المدينة المركزية", title: "🔒 المدينة المركزية", subtitle: "يتم تطويرها وستجهز قريباً", extra: "مغلقة حالياً للتطوير", icon: "🔒", x: 0, z: 0, color: 0xd97724, radius: 22, url: "#", locked: true, shape: "dome" },
+      { id: "city", name: "المدينة المركزية", title: "🏰 المدينة المركزية", subtitle: "القصر • المطعم • السوبر ماركت • الداعمون", extra: "مفتوحة الآن! انقر للدخول", icon: "🏰", x: 0, z: 0, color: 0xd97724, radius: 22, url: "zones/city.html", locked: false, shape: "dome" },
       { id: "alnusoor", name: "قرية النسور", title: "👑 قرية النسور", subtitle: "0 بيت حقيقي", extra: "انقر للدخول والتصفح بين البيوت", icon: "👑", x: -68, z: -48, color: 0xa855f7, radius: 24, url: "zones/harat/harat-alnusoor.html", locked: false, shape: "ring" },
       { id: "alsuqoor", name: "قرية الصقور", title: "🦅 قرية الصقور", subtitle: "0 بيت حقيقي", extra: "انقر للدخول والتصفح بين البيوت", icon: "🦅", x: 68, z: -48, color: 0x06b6d4, radius: 24, url: "zones/harat/harat-alsuqoor.html", locked: false, shape: "octa" },
       { id: "allahab", name: "قرية اللهب", title: "🔥 قرية اللهب", subtitle: "0 بيت حقيقي", extra: "انقر للدخول والتصفح بين البيوت", icon: "🔥", x: -75, z: 42, color: 0xf97316, radius: 24, url: "zones/harat/harat-allahab.html", locked: false, shape: "cone" },
@@ -403,17 +412,22 @@
         document.getElementById('top-users-list').innerHTML = emptyHTML;
         document.getElementById('latest-joiners-list').innerHTML = emptyHTML;
       } else {
-        const sortedTop = [...citizensList].sort((a, b) => (b.points || 0) - (a.points || 0)).slice(0, 10);
+        const sortedTop = [...citizensList].sort((a, b) => {
+          const sA = (a.extraFloors || 0) * 100 + (a.upgradesCount || 0) * 20 + (a.points || 0);
+          const sB = (b.extraFloors || 0) * 100 + (b.upgradesCount || 0) * 20 + (b.points || 0);
+          return sB - sA;
+        }).slice(0, 10);
+
         document.getElementById('top-users-list').innerHTML = sortedTop.map((u, i) => `
           <div class="glass-card rounded-xl p-2.5 flex items-center justify-between">
             <div class="flex items-center gap-2">
               <span class="w-6 h-6 rounded-lg ${i === 0 ? 'gold-gradient text-slate-950' : 'bg-slate-800 text-amber-300'} font-black flex items-center justify-center">${i + 1}</span>
               <div>
                 <p class="font-bold text-white">${u.username}</p>
-                <p class="text-[10px] text-slate-400">${u.village}</p>
+                <p class="text-[10px] text-slate-400">${u.village} • ${1 + (u.extraFloors || 0)} طابق</p>
               </div>
             </div>
-            <a href="house.html?user=${encodeURIComponent(u.username)}" class="text-[10px] px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">دخول البيت</a>
+            <a href="house.html?user=${encodeURIComponent(u.username)}" class="text-[10px] px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">دخول</a>
           </div>
         `).join('');
 
@@ -430,9 +444,7 @@
 
       while (dynamicMapHouses.children.length > 0) dynamicMapHouses.remove(dynamicMapHouses.children[0]);
       if (citizensList.length > 0) {
-        const bodyGeo = new THREE.BoxGeometry(2.2, 3.4, 2.2);
-        const bodyMat = new THREE.MeshLambertMaterial({ color: 0xa66e38 });
-        const roofGeo = new THREE.BoxGeometry(2.35, 0.4, 2.35);
+        const bodyMat = new THREE.MeshLambertMaterial({ color: 0xcfa97e });
         const roofMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
 
         const perVillageIndex = {};
@@ -445,8 +457,9 @@
           const radius = 10 + Math.floor(idx / 10) * 3.8;
           const hx = zCfg.x + Math.cos(angle) * radius;
           const hz = zCfg.z + Math.sin(angle) * radius;
-          const b = new THREE.Mesh(bodyGeo, bodyMat); b.position.set(hx, 1.7, hz);
-          const r = new THREE.Mesh(roofGeo, roofMat); r.position.set(hx, 3.5, hz);
+          const h = 2.4 + (c.extraFloors || 0) * 1.4;
+          const b = new THREE.Mesh(new THREE.BoxGeometry(2.2, h, 2.2), bodyMat); b.position.set(hx, h / 2, hz);
+          const r = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.35, 2.35), roofMat); r.position.set(hx, h + 0.18, hz);
           dynamicMapHouses.add(b, r);
         });
       }
@@ -538,7 +551,7 @@
         navLabel.innerText = savedUser;
         if (logoutBtn) logoutBtn.classList.remove('hidden');
       } else {
-        navLabel.innerText = "ضيف (تسجيل الدخول)";
+        navLabel.innerText = "دخول";
         if (logoutBtn) logoutBtn.classList.add('hidden');
       }
     }
