@@ -1,5 +1,6 @@
 function initVillageWorld(config) {
   const loggedUser = getActiveDisplayName();
+  const savedAccount = getLoggedUser();
   document.getElementById('village-usd').innerText = `$${getDollarBalance().toFixed(2)}`;
 
   const scene = new THREE.Scene();
@@ -66,45 +67,20 @@ function initVillageWorld(config) {
   scene.add(plazaRing);
 
   const towerGroup = new THREE.Group();
-  const towerBase = new THREE.Mesh(
-    new THREE.CylinderGeometry(3.2, 4.2, 16, 12),
-    new THREE.MeshLambertMaterial({ color: 0x262626 })
-  );
-  towerBase.position.y = 8;
-  towerGroup.add(towerBase);
-
-  const towerMid = new THREE.Mesh(
-    new THREE.CylinderGeometry(2.0, 3.0, 10, 12),
-    new THREE.MeshLambertMaterial({ color: 0x333333 })
-  );
-  towerMid.position.y = 21;
-  towerGroup.add(towerMid);
-
-  const towerSpire = new THREE.Mesh(
-    new THREE.ConeGeometry(1.5, 8, 12),
-    new THREE.MeshLambertMaterial({ color: 0xd4af37 })
-  );
-  towerSpire.position.y = 30;
-  towerGroup.add(towerSpire);
-
+  const towerBase = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 4.2, 16, 12), new THREE.MeshLambertMaterial({ color: 0x262626 }));
+  towerBase.position.y = 8; towerGroup.add(towerBase);
+  const towerMid = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 3.0, 10, 12), new THREE.MeshLambertMaterial({ color: 0x333333 }));
+  towerMid.position.y = 21; towerGroup.add(towerMid);
+  const towerSpire = new THREE.Mesh(new THREE.ConeGeometry(1.5, 8, 12), new THREE.MeshLambertMaterial({ color: 0xd4af37 }));
+  towerSpire.position.y = 30; towerGroup.add(towerSpire);
   [6, 12, 18, 24].forEach(hy => {
-    const belt = new THREE.Mesh(
-      new THREE.TorusGeometry(3.4 - hy * 0.06, 0.14, 8, 24),
-      new THREE.MeshBasicMaterial({ color: 0xd4af37 })
-    );
-    belt.rotation.x = Math.PI / 2;
-    belt.position.y = hy;
-    towerGroup.add(belt);
+    const belt = new THREE.Mesh(new THREE.TorusGeometry(3.4 - hy * 0.06, 0.14, 8, 24), new THREE.MeshBasicMaterial({ color: 0xd4af37 }));
+    belt.rotation.x = Math.PI / 2; belt.position.y = hy; towerGroup.add(belt);
   });
   scene.add(towerGroup);
 
-  const mainRoad = new THREE.Mesh(
-    new THREE.PlaneGeometry(7.5, VILLAGE_RADIUS - 16),
-    new THREE.MeshLambertMaterial({ color: 0x3d3228 })
-  );
-  mainRoad.rotation.x = -Math.PI / 2;
-  mainRoad.position.set(0, 0.08, (VILLAGE_RADIUS + 16) / 2);
-  scene.add(mainRoad);
+  const mainRoad = new THREE.Mesh(new THREE.PlaneGeometry(7.5, VILLAGE_RADIUS - 16), new THREE.MeshLambertMaterial({ color: 0x3d3228 }));
+  mainRoad.rotation.x = -Math.PI / 2; mainRoad.position.set(0, 0.08, (VILLAGE_RADIUS + 16) / 2); scene.add(mainRoad);
 
   const labelCanvas = document.createElement('canvas');
   labelCanvas.width = 420; labelCanvas.height = 84;
@@ -116,33 +92,29 @@ function initVillageWorld(config) {
   lctx.textAlign = "center"; lctx.textBaseline = "middle";
   lctx.fillText(config.villageName, 210, 44);
   const labelSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(labelCanvas), transparent: true }));
-  labelSprite.scale.set(22, 4.5, 1);
-  labelSprite.position.set(0, 36, 0);
-  scene.add(labelSprite);
+  labelSprite.scale.set(22, 4.5, 1); labelSprite.position.set(0, 36, 0); scene.add(labelSprite);
 
-  function createVillageMan() {
-    const man = new THREE.Group();
-    const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 2.1, 16), new THREE.MeshLambertMaterial({ color: 0xffffff }));
-    robe.position.y = 1.15; man.add(robe);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), new THREE.MeshLambertMaterial({ color: 0xfde68a }));
-    head.position.y = 2.55; man.add(head);
-    const turban = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.14, 10, 20), new THREE.MeshLambertMaterial({ color: 0xd4af37 }));
-    turban.rotation.x = Math.PI / 2; turban.position.y = 2.8; man.add(turban);
-    return man;
-  }
-
-  const villageMan = createVillageMan();
+  let villageMan = buildCustomManMesh(typeof getLocalOrDefaultAvatar === 'function' ? getLocalOrDefaultAvatar(savedAccount) : null);
   villageMan.position.set(0, 0.25, 24);
   scene.add(villageMan);
+
+  if (savedAccount && typeof listenToUserHouseState === 'function') {
+    listenToUserHouseState(savedAccount, (st) => {
+      if (st && st.avatar) {
+        const oldPos = villageMan.position.clone();
+        scene.remove(villageMan);
+        villageMan = buildCustomManMesh(st.avatar);
+        villageMan.position.copy(oldPos);
+        scene.add(villageMan);
+      }
+    });
+  }
 
   const touchRing = new THREE.Mesh(
     new THREE.RingGeometry(0.8, 1.2, 24),
     new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
   );
-  touchRing.rotation.x = -Math.PI / 2;
-  touchRing.position.y = 0.28;
-  touchRing.visible = false;
-  scene.add(touchRing);
+  touchRing.rotation.x = -Math.PI / 2; touchRing.position.y = 0.28; touchRing.visible = false; scene.add(touchRing);
 
   let targetManPos = null;
   window.moveVillageManStep = function(dx, dz) {
@@ -165,17 +137,14 @@ function initVillageWorld(config) {
   let clickableMeshes = [];
 
   function rebuildVillageHouses(liveCitizens = []) {
-    while (housesGroup.children.length > 0) {
-      housesGroup.remove(housesGroup.children[0]);
-    }
+    while (housesGroup.children.length > 0) housesGroup.remove(housesGroup.children[0]);
     clickableMeshes = [];
 
-    // ترتيب البيوت بحيث تظهر البيوت ذات الطوابق والتحديثات الكثيرة في الحلقات الأقرب للمركز!
     const houses = liveCitizens
       .filter(c => c.village === config.villageName)
       .sort((a, b) => {
-        const scoreA = (a.extraFloors || 0) * 100 + (a.upgradesCount || 0) * 20 + (a.points || 0);
-        const scoreB = (b.extraFloors || 0) * 100 + (b.upgradesCount || 0) * 20 + (b.points || 0);
+        const scoreA = (a.extraFloors || 0) * 100 + (a.upgradesCount || 0) * 20 + (a.likesCount || 0) * 5 + (a.points || 0);
+        const scoreB = (b.extraFloors || 0) * 100 + (b.upgradesCount || 0) * 20 + (b.likesCount || 0) * 5 + (b.points || 0);
         return scoreB - scoreA;
       });
 
@@ -196,9 +165,9 @@ function initVillageWorld(config) {
             <p class="font-bold text-white flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full ${p.online ? 'bg-emerald-400 online-dot' : 'bg-slate-500'} inline-block"></span>
               ${p.username}
-              ${(p.extraFloors > 0) ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">🏢 ${1 + p.extraFloors} طوابق</span>` : ''}
+              <span class="text-[10px] text-rose-400 font-black">❤️ ${p.likesCount || 0}</span>
             </p>
-            <p class="text-[10px] text-slate-400">بيت رقم #${p.id} ${idx < 3 && (p.extraFloors > 0 || p.upgradesCount > 0) ? '• ⭐ قرب المركز' : ''}</p>
+            <p class="text-[10px] text-slate-400">بيت #${p.id} • ${1 + (p.extraFloors || 0)} طابق ${idx < 3 && (p.extraFloors > 0 || p.upgradesCount > 0) ? '• ⭐ قرب المركز' : ''}</p>
           </div>
           <a href="../../house.html?user=${encodeURIComponent(p.username)}" class="px-2.5 py-1 rounded-lg gold-gradient text-slate-950 font-black text-[10px]">دخول البيت 🚪</a>
         </div>
@@ -235,7 +204,8 @@ function initVillageWorld(config) {
         house.online,
         house.username,
         house.upgradesCount || 0,
-        house.flag || null
+        house.flag || null,
+        house.likesCount || 0
       );
       hGroup.position.set(hx, 0, hz);
       hGroup.lookAt(0, 0, 0);
@@ -254,9 +224,7 @@ function initVillageWorld(config) {
   }
 
   if (typeof listenToVerifiedHouses === 'function') {
-    listenToVerifiedHouses((liveList) => {
-      rebuildVillageHouses(liveList);
-    });
+    listenToVerifiedHouses((liveList) => { rebuildVillageHouses(liveList); });
   } else {
     rebuildVillageHouses([]);
   }
@@ -265,10 +233,7 @@ function initVillageWorld(config) {
     new THREE.RingGeometry(2.5, 3.2, 32),
     new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
   );
-  marker.rotation.x = -Math.PI / 2;
-  marker.position.y = 0.25;
-  marker.visible = false;
-  scene.add(marker);
+  marker.rotation.x = -Math.PI / 2; marker.position.y = 0.25; marker.visible = false; scene.add(marker);
 
   const raycaster = new THREE.Raycaster();
   const mouse = new THREE.Vector2();
@@ -287,7 +252,7 @@ function initVillageWorld(config) {
       marker.position.set(house.x, 0.25, house.z);
       marker.visible = true;
       targetManPos = new THREE.Vector3(house.x > 0 ? house.x - 2.8 : house.x + 2.8, 0.25, house.z);
-      document.getElementById('sel-house-owner').innerText = house.username;
+      document.getElementById('sel-house-owner').innerText = `${house.username} (❤️ ${house.likesCount || 0})`;
       document.getElementById('sel-house-meta').innerText = `بيت رقم #${house.id} • ${1 + (house.extraFloors || 0)} طابق • ${config.villageName}`;
       document.getElementById('sel-house-enter').href = `../../house.html?user=${encodeURIComponent(house.username)}`;
       document.getElementById('hara-house-card').classList.remove('hidden');
@@ -316,9 +281,7 @@ function initVillageWorld(config) {
     const inp = document.getElementById('hara-chat-input');
     const txt = inp.value.trim();
     if (!txt) return;
-    if (typeof sendRealtimeChat === 'function' && db) {
-      sendRealtimeChat(chatRoomId, loggedUser, txt);
-    }
+    if (typeof sendRealtimeChat === 'function' && db) sendRealtimeChat(chatRoomId, loggedUser, txt);
     inp.value = '';
   };
 

@@ -1,3 +1,61 @@
+const AVATAR_CATALOG = [
+  {
+    id: "avatar_default",
+    name: "الثوب الأبيض والعمامة الذهبية (مجاني)",
+    desc: "الزي الحضرمي الأساسي الأنيق.",
+    price: 0,
+    icon: "🤍",
+    robeColor: "#ffffff",
+    turbanColor: "#d4af37",
+    bishtColor: null,
+    isFree: true
+  },
+  {
+    id: "avatar_royal_bisht",
+    name: "بشت الشيوخ الأسود المطرز بالذهب",
+    desc: "ثوب أبيض فاخر يعلوه بشت أسود بحواف ذهبية ملكية.",
+    price: 4.00,
+    icon: "🧥",
+    robeColor: "#ffffff",
+    turbanColor: "#facc15",
+    bishtColor: "#111827",
+    isFree: false
+  },
+  {
+    id: "avatar_navy_thobe",
+    name: "ثوب كحلي ليلي مع غترة حمراء",
+    desc: "إطلالة عصرية فخمة باللون الكحلي العميق والغترة الحمراء.",
+    price: 3.00,
+    icon: "👔",
+    robeColor: "#1e3a8a",
+    turbanColor: "#dc2626",
+    bishtColor: null,
+    isFree: false
+  },
+  {
+    id: "avatar_emerald_lord",
+    name: "ثوب زمردي وبشت بني تراثي",
+    desc: "زي تراثي مميز باللون الزمردي مع بشت بني دافئ.",
+    price: 3.50,
+    icon: "👘",
+    robeColor: "#065f46",
+    turbanColor: "#fde047",
+    bishtColor: "#78350f",
+    isFree: false
+  },
+  {
+    id: "avatar_cyber_gamer",
+    name: "بدلة القيمرز الزرقاء النيون",
+    desc: "زي أسطوري باللون الأزرق المضيء لعشاق غرفة القيمز!",
+    price: 5.00,
+    icon: "🦸‍♂️",
+    robeColor: "#0284c7",
+    turbanColor: "#00d2ff",
+    bishtColor: "#0f172a",
+    isFree: false
+  }
+];
+
 const STORE_ITEMS = [
   {
     id: "item_bed",
@@ -61,7 +119,16 @@ const STORE_ITEMS = [
     price: 20.00,
     icon: "🎮",
     badge: "غرفة مستقلة"
-  }
+  },
+  ...AVATAR_CATALOG.filter(a => !a.isFree).map(a => ({
+    id: a.id,
+    category: "ملابس الشخصية",
+    name: a.name,
+    desc: a.desc,
+    price: a.price,
+    icon: a.icon,
+    badge: "ملابس وإكسسوار"
+  }))
 ];
 
 const AVAILABLE_COUNTRIES = [

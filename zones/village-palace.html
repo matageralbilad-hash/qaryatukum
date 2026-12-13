@@ -93,7 +93,7 @@
                 <span class="w-8 h-8 rounded-xl ${i === 0 ? 'gold-gradient text-slate-950' : 'bg-slate-800 text-amber-300'} font-black flex items-center justify-center">${i + 1}</span>
                 <div>
                   <p class="font-black text-white text-sm">${u.username}</p>
-                  <p class="text-[11px] text-slate-400">${u.village} • 🏢 ${1 + (u.extraFloors || 0)} طوابق</p>
+                  <p class="text-[11px] text-slate-400">${u.village} • 🏢 ${1 + (u.extraFloors || 0)} طوابق • ❤️ ${u.likesCount || 0} إعجاب</p>
                 </div>
               </div>
               <a href="../house.html?user=${encodeURIComponent(u.username)}" class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 font-bold">زيارة 🚪</a>

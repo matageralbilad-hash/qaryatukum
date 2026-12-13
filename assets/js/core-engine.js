@@ -32,8 +32,53 @@ function isGuestUser() {
   return !getLoggedUser();
 }
 
-// رسم البيت الحضرمي بالشرفات (الأسنان) + لوحة الاسم البيضاء فوق السطح + العلم + الطوابق المتعددة (مثل النموذج المرفق)
-function createFairHadramiHouse(extraFloors = 0, isOnline = false, username = "", upgradesCount = 0, flagObj = null) {
+function buildCustomManMesh(avatarStyle) {
+  const style = avatarStyle || { robeColor: "#ffffff", turbanColor: "#d4af37", bishtColor: null };
+  const man = new THREE.Group();
+
+  const robe = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.45, 0.65, 2.1, 16),
+    new THREE.MeshLambertMaterial({ color: style.robeColor || "#ffffff" })
+  );
+  robe.position.y = 1.25;
+  man.add(robe);
+
+  if (style.bishtColor) {
+    const bisht = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.5, 0.72, 1.95, 16, 1, false, 0.35, Math.PI * 1.78),
+      new THREE.MeshLambertMaterial({ color: style.bishtColor, side: THREE.DoubleSide })
+    );
+    bisht.position.y = 1.22;
+    man.add(bisht);
+
+    const goldCollar = new THREE.Mesh(
+      new THREE.TorusGeometry(0.46, 0.05, 8, 20),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+    );
+    goldCollar.rotation.x = Math.PI / 2;
+    goldCollar.position.y = 2.18;
+    man.add(goldCollar);
+  }
+
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.42, 16, 16),
+    new THREE.MeshLambertMaterial({ color: 0xfde68a })
+  );
+  head.position.y = 2.65;
+  man.add(head);
+
+  const turban = new THREE.Mesh(
+    new THREE.TorusGeometry(0.36, 0.14, 10, 20),
+    new THREE.MeshLambertMaterial({ color: style.turbanColor || "#d4af37" })
+  );
+  turban.rotation.x = Math.PI / 2;
+  turban.position.y = 2.9;
+  man.add(turban);
+
+  return man;
+}
+
+function createFairHadramiHouse(extraFloors = 0, isOnline = false, username = "", upgradesCount = 0, flagObj = null, likesCount = 0) {
   const group = new THREE.Group();
   const floors = Math.max(1, 1 + Number(extraFloors || 0));
   const isVipTower = floors >= 3 || upgradesCount >= 4;
@@ -47,21 +92,17 @@ function createFairHadramiHouse(extraFloors = 0, isOnline = false, username = ""
   const windowMat = new THREE.MeshLambertMaterial({ color: 0x472410 });
   const merlonMat = new THREE.MeshLambertMaterial({ color: 0xd9b88f });
 
-  // جسم المبنى الرئيسي
   const body = new THREE.Mesh(new THREE.BoxGeometry(width, totalHeight, width), mudMat);
   body.position.y = totalHeight / 2;
   group.add(body);
 
-  // سطح البيت الداخلي الفاتح
   const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(width - 0.25, 0.14, width - 0.25), roofFloorMat);
   roofSlab.position.y = totalHeight + 0.04;
   group.add(roofSlab);
 
-  // الشرفات / الأسنان الطينية حول حواف السطح الأربعة (تماماً مثل الصورة المرفقة)
   const merlonGeo = new THREE.BoxGeometry(0.42, 0.45, 0.34);
   const edgeOffset = width / 2 - 0.17;
-  const positions = [-1.25, -0.42, 0.42, 1.25];
-  positions.forEach(p => {
+  [-1.25, -0.42, 0.42, 1.25].forEach(p => {
     const mFront = new THREE.Mesh(merlonGeo, merlonMat);
     mFront.position.set(p, totalHeight + 0.22, edgeOffset);
     group.add(mFront);
@@ -79,7 +120,6 @@ function createFairHadramiHouse(extraFloors = 0, isOnline = false, username = ""
     group.add(mRight);
   });
 
-  // النوافذ الخشبية البنية لكل طابق + الباب الأرضي
   for (let f = 0; f < floors; f++) {
     const wy = 1.05 + f * floorHeight;
     [-0.75, 0.75].forEach(wx => {
@@ -100,7 +140,6 @@ function createFairHadramiHouse(extraFloors = 0, isOnline = false, username = ""
       group.add(wRight);
     });
 
-    // حزام فواصل الطوابق
     if (f > 0) {
       const trim = new THREE.Mesh(
         new THREE.BoxGeometry(width + 0.08, 0.12, width + 0.08),
@@ -111,33 +150,35 @@ function createFairHadramiHouse(extraFloors = 0, isOnline = false, username = ""
     }
   }
 
-  // باب خشبي أرضي
   const door = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.15, 0.12), windowMat);
   door.position.set(0, 0.58, width / 2 + 0.03);
   group.add(door);
 
-  // لوحة الاسم البيضاء الدائرية فوق سطح البيت (مثل النموذج المرفق)
   if (username) {
     const nameCanvas = document.createElement('canvas');
-    nameCanvas.width = 256;
-    nameCanvas.height = 72;
+    nameCanvas.width = 280;
+    nameCanvas.height = 84;
     const ctx = nameCanvas.getContext('2d');
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
-    ctx.roundRect(6, 6, 244, 60, 26);
+    ctx.roundRect(6, 6, 268, 72, 26);
     ctx.fill();
     ctx.lineWidth = 3;
     ctx.strokeStyle = "#cbd5e1";
     ctx.stroke();
     ctx.fillStyle = "#1e293b";
-    ctx.font = "bold 24px Cairo, sans-serif";
+    ctx.font = "bold 22px Cairo, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    const cleanTxt = username.length > 14 ? username.slice(0, 14) : username;
-    ctx.fillText(cleanTxt, 128, 38);
+    const cleanTxt = username.length > 13 ? username.slice(0, 13) : username;
+    ctx.fillText(cleanTxt, 140, 32);
+
+    ctx.fillStyle = "#e11d48";
+    ctx.font = "bold 18px Cairo, sans-serif";
+    ctx.fillText(`❤️ ${likesCount || 0}`, 140, 60);
 
     const roofLabel = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.3, 0.72),
+      new THREE.PlaneGeometry(2.4, 0.8),
       new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(nameCanvas), transparent: true })
     );
     roofLabel.rotation.x = -Math.PI / 2;
@@ -145,7 +186,6 @@ function createFairHadramiHouse(extraFloors = 0, isOnline = false, username = ""
     group.add(roofLabel);
   }
 
-  // العلم الجانبي الصغير (أزرق افتراضياً مثل الصورة، أو بألوان دولة المستخدم إذا اشترى العلم)
   const pole = new THREE.Mesh(
     new THREE.CylinderGeometry(0.05, 0.05, 1.35, 8),
     new THREE.MeshLambertMaterial({ color: 0x3f2412 })
@@ -162,7 +202,6 @@ function createFairHadramiHouse(extraFloors = 0, isOnline = false, username = ""
   miniFlag.position.set(-width / 2 - 0.42, 1.35, width / 2 - 0.2);
   group.add(miniFlag);
 
-  // إضافات VIP للبيوت ذات الطوابق المتعددة (تاج ذهبي + هالة ذهبية + نخلة بجانب البيت كما في الصورة الثانية)
   if (isVipTower) {
     const crownBase = new THREE.Mesh(
       new THREE.BoxGeometry(2.1, 0.65, 2.1),
@@ -193,7 +232,6 @@ function createFairHadramiHouse(extraFloors = 0, isOnline = false, username = ""
     vipRing.position.y = 0.06;
     group.add(vipRing);
 
-    // نخلة صغيرة فخمة بجانب البيت المطوّر
     const palm = new THREE.Group();
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 2.1, 8), new THREE.MeshLambertMaterial({ color: 0x78350f }));
     trunk.position.y = 1.05; palm.add(trunk);

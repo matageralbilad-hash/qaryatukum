@@ -24,6 +24,13 @@ function sanitizeUserKey(username) {
     .replace(/[.#$\[\]]/g, '_');
 }
 
+const DEFAULT_AVATAR_STYLE = {
+  robeColor: "#ffffff",
+  turbanColor: "#d4af37",
+  bishtColor: null,
+  label: "ثوب أبيض ملكي"
+};
+
 function normalizeCitizenRecord(key, raw, index) {
   const rawName = (raw && raw.username) ? String(raw.username).trim() : String(key);
   const username = rawName.startsWith('@') ? rawName : '@' + rawName;
@@ -47,6 +54,8 @@ function normalizeCitizenRecord(key, raw, index) {
     online: Boolean(raw && raw.online),
     extraFloors: extraFloors,
     upgradesCount: upgradesCount,
+    likesCount: (raw && raw.likesCount) ? Number(raw.likesCount) : 0,
+    avatar: (raw && raw.avatar) ? { ...DEFAULT_AVATAR_STYLE, ...raw.avatar } : { ...DEFAULT_AVATAR_STYLE },
     flag: (raw && raw.flag) ? raw.flag : null,
     balance: (raw && raw.balance !== undefined) ? Number(raw.balance) : 10.00,
     createdAt: (raw && raw.createdAt) ? Number(raw.createdAt) : 0
@@ -60,7 +69,6 @@ function listenToVerifiedHouses(callback) {
   }
   db.ref('citizens').on('value', (snapshot) => {
     const data = snapshot.val() || {};
-    // الترتيب أولاً حسب الأقدمية (createdAt) لضمان عدم انتقال أي بيت قديم عند دخول عضو جديد
     const entries = Object.entries(data).sort((a, b) => {
       const tA = (a[1] && a[1].createdAt) ? Number(a[1].createdAt) : 0;
       const tB = (b[1] && b[1].createdAt) ? Number(b[1].createdAt) : 0;
@@ -68,7 +76,6 @@ function listenToVerifiedHouses(callback) {
     });
 
     const list = entries.map(([key, val], idx) => normalizeCitizenRecord(key, val, idx));
-    // للعرض في قائمة آخر المشتركين نعيدها مرتبة من الأحدث للأقدم
     list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     if (typeof LIVE_CITIZENS !== 'undefined') LIVE_CITIZENS = list;
     callback(list);
@@ -109,7 +116,6 @@ async function syncSaveUserPurchase(username, boughtItemIds, newBalance) {
   try {
     const citizenRef = db.ref(`citizens/${key}`);
     const cSnap = await citizenRef.once('value');
-    // لا نسمح بالحفظ في Firebase إلا إذا كان للمستخدم بيت مسجل فعلاً
     if (!cSnap.exists()) return;
 
     const furnRef = db.ref(`houses_furniture/${key}`);
@@ -122,15 +128,59 @@ async function syncSaveUserPurchase(username, boughtItemIds, newBalance) {
     const currentFloors = Number(cVal.extraFloors || 0);
     const updatedFloors = currentFloors + addedFloors;
 
-    await citizenRef.update({
+    let avatarUpdate = null;
+    if (typeof AVATAR_CATALOG !== 'undefined') {
+      const boughtAvatars = boughtItemIds.filter(id => id.startsWith('avatar_'));
+      if (boughtAvatars.length > 0) {
+        const lastId = boughtAvatars[boughtAvatars.length - 1];
+        const found = AVATAR_CATALOG.find(a => a.id === lastId);
+        if (found) {
+          avatarUpdate = {
+            robeColor: found.robeColor,
+            turbanColor: found.turbanColor,
+            bishtColor: found.bishtColor || null,
+            label: found.name
+          };
+          localStorage.setItem('qaryatkom_active_avatar_' + cleanUser, JSON.stringify(avatarUpdate));
+        }
+      }
+    }
+
+    const updatePayload = {
       furniture: finalItems,
       extraFloors: updatedFloors,
       upgradesCount: finalItems.length + updatedFloors,
       balance: Number(newBalance.toFixed(2))
-    });
+    };
+    if (avatarUpdate) updatePayload.avatar = avatarUpdate;
+
+    await citizenRef.update(updatePayload);
   } catch (e) {
     console.error("Firebase Sync Error:", e);
   }
+}
+
+function syncSaveUserAvatar(username, avatarObj) {
+  if (!username || !avatarObj) return;
+  const cleanUser = username.startsWith('@') ? username.toLowerCase() : '@' + username.toLowerCase();
+  localStorage.setItem('qaryatkom_active_avatar_' + cleanUser, JSON.stringify(avatarObj));
+  if (!db) return;
+  const key = sanitizeUserKey(username);
+  db.ref(`citizens/${key}`).once('value').then((snap) => {
+    if (snap.exists()) {
+      db.ref(`citizens/${key}`).update({ avatar: avatarObj }).catch(() => {});
+    }
+  });
+}
+
+function getLocalOrDefaultAvatar(username) {
+  if (!username) return { ...DEFAULT_AVATAR_STYLE };
+  const cleanUser = username.startsWith('@') ? username.toLowerCase() : '@' + username.toLowerCase();
+  const saved = localStorage.getItem('qaryatkom_active_avatar_' + cleanUser);
+  if (saved) {
+    try { return { ...DEFAULT_AVATAR_STYLE, ...JSON.parse(saved) }; } catch (e) {}
+  }
+  return { ...DEFAULT_AVATAR_STYLE };
 }
 
 function syncSaveUserCountry(username, countryObj) {
@@ -156,9 +206,86 @@ function syncSaveUserBalance(username, newBalance) {
   });
 }
 
+async function toggleLikeHouse(houseOwnerUsername, visitorName) {
+  const ownerKey = sanitizeUserKey(houseOwnerUsername);
+  if (!ownerKey) return { liked: false, count: 0 };
+
+  const visitorId = sanitizeUserKey(visitorName) || ('guest_' + (sessionStorage.getItem('qaryatkom_guest_id') || Math.floor(10000 + Math.random() * 90000)));
+  if (!sessionStorage.getItem('qaryatkom_guest_id')) {
+    sessionStorage.setItem('qaryatkom_guest_id', visitorId);
+  }
+
+  const localLikesKey = `qaryatkom_liked_${ownerKey}`;
+  const alreadyLikedLocal = localStorage.getItem(localLikesKey) === '1';
+
+  if (!db) {
+    localStorage.setItem(localLikesKey, alreadyLikedLocal ? '0' : '1');
+    return { liked: !alreadyLikedLocal, count: alreadyLikedLocal ? 0 : 1 };
+  }
+
+  const likeRef = db.ref(`house_likes/${ownerKey}/${visitorId}`);
+  const likeSnap = await likeRef.once('value');
+  const isLikedNow = !likeSnap.exists();
+
+  if (isLikedNow) {
+    await likeRef.set({ visitor: visitorName, timestamp: Date.now() });
+    localStorage.setItem(localLikesKey, '1');
+  } else {
+    await likeRef.remove();
+    localStorage.setItem(localLikesKey, '0');
+  }
+
+  const allLikesSnap = await db.ref(`house_likes/${ownerKey}`).once('value');
+  const totalLikes = allLikesSnap.exists() ? Object.keys(allLikesSnap.val()).length : 0;
+
+  await db.ref(`citizens/${ownerKey}`).once('value').then(async (cSnap) => {
+    if (cSnap.exists()) {
+      await db.ref(`citizens/${ownerKey}`).update({ likesCount: totalLikes });
+    }
+  });
+
+  return { liked: isLikedNow, count: totalLikes };
+}
+
+function listenToHouseLikes(houseOwnerUsername, visitorName, callback) {
+  const ownerKey = sanitizeUserKey(houseOwnerUsername);
+  const visitorId = sanitizeUserKey(visitorName) || ('guest_' + (sessionStorage.getItem('qaryatkom_guest_id') || '0'));
+  if (!db || !ownerKey) {
+    callback({ count: 0, isLikedByMe: localStorage.getItem(`qaryatkom_liked_${ownerKey}`) === '1' });
+    return;
+  }
+  db.ref(`house_likes/${ownerKey}`).on('value', (snap) => {
+    const val = snap.val() || {};
+    const count = Object.keys(val).length;
+    const isLikedByMe = Boolean(val[visitorId]) || localStorage.getItem(`qaryatkom_liked_${ownerKey}`) === '1';
+    callback({ count, isLikedByMe });
+  });
+}
+
+function addGuestbookNote(houseOwnerUsername, authorName, message) {
+  const ownerKey = sanitizeUserKey(houseOwnerUsername);
+  if (!db || !ownerKey || !message.trim()) return;
+  db.ref(`house_guestbook/${ownerKey}`).push({
+    author: authorName || "زائر",
+    message: message.trim().slice(0, 140),
+    timestamp: Date.now()
+  });
+}
+
+function listenToGuestbook(houseOwnerUsername, callback) {
+  const ownerKey = sanitizeUserKey(houseOwnerUsername);
+  if (!db || !ownerKey) { callback([]); return; }
+  db.ref(`house_guestbook/${ownerKey}`).limitToLast(30).on('value', (snap) => {
+    const val = snap.val() || {};
+    const list = Object.entries(val).map(([id, item]) => ({ id, ...item }));
+    list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    callback(list);
+  });
+}
+
 function listenToUserHouseState(username, callback) {
   if (!username) {
-    callback({ items: [], extraFloors: 0, flag: null });
+    callback({ items: [], extraFloors: 0, flag: null, likesCount: 0, avatar: { ...DEFAULT_AVATAR_STYLE } });
     return;
   }
   const cleanUser = username.startsWith('@') ? username.toLowerCase() : '@' + username.toLowerCase();
@@ -167,8 +294,9 @@ function listenToUserHouseState(username, callback) {
   const localFurn = JSON.parse(localStorage.getItem('qaryatkom_houses_furniture') || '{}')[cleanUser] || [];
   const localFloors = JSON.parse(localStorage.getItem('qaryatkom_houses_floors') || '{}')[cleanUser] || 0;
   const localFlag = JSON.parse(localStorage.getItem('qaryatkom_user_flags') || '{}')[cleanUser] || null;
+  const localAvatar = getLocalOrDefaultAvatar(cleanUser);
 
-  let currentState = { items: localFurn, extraFloors: localFloors, flag: localFlag };
+  let currentState = { items: localFurn, extraFloors: localFloors, flag: localFlag, likesCount: 0, avatar: localAvatar };
   callback(currentState);
 
   if (!db || !key) return;
@@ -201,6 +329,13 @@ function listenToUserHouseState(username, callback) {
         const flagsMap = JSON.parse(localStorage.getItem('qaryatkom_user_flags') || '{}');
         flagsMap[cleanUser] = val.flag;
         localStorage.setItem('qaryatkom_user_flags', JSON.stringify(flagsMap));
+      }
+      if (val.likesCount !== undefined) {
+        currentState.likesCount = Number(val.likesCount);
+      }
+      if (val.avatar) {
+        currentState.avatar = { ...DEFAULT_AVATAR_STYLE, ...val.avatar };
+        localStorage.setItem('qaryatkom_active_avatar_' + cleanUser, JSON.stringify(currentState.avatar));
       }
       callback({ ...currentState });
     }
