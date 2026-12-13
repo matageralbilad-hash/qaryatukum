@@ -1,5 +1,6 @@
 const FIREBASE_DB_URL = "https://hara-engine-default-rtdb.asia-southeast1.firebasedatabase.app";
 const VERIFY_TOKEN = "qaryatkom_secret_2026";
+const RESIDENTIAL_VILLAGES = ["قرية النسور", "قرية الصقور", "قرية اللهب", "قرية العمالقة"];
 
 export default async function handler(req, res) {
   if (req.method === "GET") {
@@ -34,11 +35,19 @@ export default async function handler(req, res) {
               const existing = await checkRes.json();
 
               if (!existing) {
+                // حساب عدد السكان الحاليين لتثبيت قرية العضو الجديد دون تحريك القدامى
+                const allKeysRes = await fetch(`${FIREBASE_DB_URL}/citizens.json?shallow=true`);
+                const allKeys = await allKeysRes.json();
+                const currentCount = allKeys ? Object.keys(allKeys).length : 0;
+                const assignedVillage = RESIDENTIAL_VILLAGES[currentCount % RESIDENTIAL_VILLAGES.length];
+
                 await fetch(citizenUrl, {
                   method: "PUT",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({
+                    id: currentCount + 1,
                     username: `@${rawUsername}`,
+                    village: assignedVillage,
                     online: true,
                     points: 100,
                     balance: 10.00,

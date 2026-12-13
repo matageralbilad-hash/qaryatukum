@@ -21,18 +21,34 @@
       </div>
 
       <div class="flex items-center gap-2.5">
-        <a href="payment.html" class="glass-card px-3.5 py-2 rounded-xl text-xs font-black text-emerald-400 flex items-center gap-1.5">
+        <a id="store-balance-link" href="payment.html" class="hidden glass-card px-3.5 py-2 rounded-xl text-xs font-black text-emerald-400 flex items-center gap-1.5">
           <span>💵 رصيدك:</span>
           <span id="store-balance">$10.00</span>
           <span class="text-[10px] text-slate-400">(شحن +)</span>
         </a>
-        <a id="my-house-link" href="house.html" class="glass-card px-3.5 py-2 rounded-xl text-xs font-bold text-amber-300">🏛️ بيتي</a>
+        <a id="my-house-link" href="index.html" class="hidden glass-card px-3.5 py-2 rounded-xl text-xs font-bold text-amber-300">🏛️ بيتي</a>
         <a href="index.html" class="gold-gradient text-slate-950 font-black text-xs px-4 py-2 rounded-xl">🌍 الخريطة</a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 pt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- رسالة المنع للضيوف أو الحسابات التي ليس لها بيت مسجل -->
+  <div id="guest-block-view" class="hidden max-w-md mx-auto mt-16 px-4">
+    <div class="glass-panel rounded-3xl p-8 border-2 border-rose-500/40 text-center">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-4xl mb-4">🔒</div>
+      <h2 class="text-xl font-black text-amber-300">المتجر لأصحاب البيوت فقط</h2>
+      <p id="guest-block-msg" class="text-xs text-slate-300 mt-3 leading-relaxed">
+        لا يمكنك الشراء من المتجر كضيف. يمكنك التجول في القرى والمدينة، ودخول البيوت والدردشة مع أصحابها.
+        للحصول على بيتك الخاص، تابع حساب <strong>@qaryatkom</strong> وعلّق على الريلز ثم سجّل دخولك باسم حسابك.
+      </p>
+      <a href="index.html" class="mt-6 block w-full gold-gradient text-slate-950 font-black text-xs py-3 rounded-xl">
+        🌍 العودة إلى الخريطة الرئيسية
+      </a>
+    </div>
+  </div>
+
+  <!-- محتوى المتجر للأعضاء المسجلين فقط -->
+  <main id="store-main-view" class="hidden max-w-6xl mx-auto px-4 pt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
     <section class="lg:col-span-2 space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-lg font-black text-amber-300">✨ قطع الأثاث وتوسعة البيت</h2>
@@ -73,11 +89,38 @@
   <script src="assets/js/firebase-config.js"></script>
   <script src="assets/js/store-data.js"></script>
   <script>
-    const currentUser = localStorage.getItem('qaryatkom_user') || "@ali_dev";
-    document.getElementById('store-user-subtitle').innerText = `تجهيز وتزيين بيت (${currentUser}) بالدولار الحقيقي ($)`;
-    document.getElementById('my-house-link').href = `house.html?user=${encodeURIComponent(currentUser)}`;
+    const currentUser = localStorage.getItem('qaryatkom_user');
+
+    function blockStore(customMsg) {
+      document.getElementById('store-main-view').classList.add('hidden');
+      document.getElementById('guest-block-view').classList.remove('hidden');
+      if (customMsg) document.getElementById('guest-block-msg').innerHTML = customMsg;
+    }
+
+    if (!currentUser) {
+      blockStore();
+    } else {
+      // التحقق من وجود بيت حقيقي لهذا الحساب في Firebase
+      fetchSingleCitizen(currentUser, (citizen) => {
+        if (!citizen) {
+          blockStore(`الحساب <strong>${currentUser}</strong> لا يملك بيتاً مسجلاً في القرية بعد!<br/>تابع <strong>@qaryatkom</strong> وعلّق على الريلز ليُبنى بيتك أولاً، وبعدها يمكنك الشراء من المتجر.`);
+          return;
+        }
+        document.getElementById('store-main-view').classList.remove('hidden');
+        document.getElementById('store-balance-link').classList.remove('hidden');
+        document.getElementById('my-house-link').classList.remove('hidden');
+        document.getElementById('store-user-subtitle').innerText = `تجهيز وتزيين بيت (${citizen.username}) بالدولار الحقيقي ($)`;
+        document.getElementById('my-house-link').href = `house.html?user=${encodeURIComponent(citizen.username)}`;
+
+        if (typeof listenToUserHouseState === 'function') {
+          listenToUserHouseState(citizen.username, () => refreshStoreUI());
+        }
+        refreshStoreUI();
+      });
+    }
 
     function refreshStoreUI() {
+      if (!currentUser) return;
       document.getElementById('store-balance').innerText = `$${getDollarBalance().toFixed(2)}`;
       const owned = getHouseFurnitureForUser(currentUser);
 
@@ -139,6 +182,7 @@
     function handleRemoveCart(idx) { removeFromCart(idx); refreshStoreUI(); }
 
     async function checkoutCart() {
+      if (!currentUser) return;
       const cart = getCart();
       if (cart.length === 0) { alert("السلة فارغة! أضف قطع أثاث أولاً."); return; }
       const total = cart.reduce((sum, i) => sum + i.price, 0);
@@ -163,11 +207,6 @@
       alert(`🎉 تم الشراء بنجاح! تم حفظ جميع تعديلات بيت (${currentUser}) سحابياً.`);
       window.location.href = `house.html?user=${encodeURIComponent(currentUser)}`;
     }
-
-    if (typeof listenToUserHouseState === 'function') {
-      listenToUserHouseState(currentUser, () => refreshStoreUI());
-    }
-    refreshStoreUI();
   </script>
 </body>
 </html>

@@ -147,14 +147,18 @@
   <script src="assets/js/core-engine.js"></script>
   <script>
     const params = new URLSearchParams(window.location.search);
-    const requestedUser = params.get('user') || getLoggedUser() || "@ali_dev";
+    const savedAccount = getLoggedUser();
+    const requestedUser = params.get('user') || savedAccount;
+    if (!requestedUser) {
+      window.location.href = "index.html";
+    }
     const loggedUser = getActiveDisplayName();
 
     let houseOwner = {
-      id: "1",
+      id: "—",
       username: requestedUser.startsWith('@') ? requestedUser : '@' + requestedUser,
-      village: "قرية اللهب",
-      villageFile: "zones/harat/harat-allahab.html",
+      village: "قرية النسور",
+      villageFile: "index.html",
       online: false,
       extraFloors: 0
     };
@@ -170,7 +174,12 @@
       });
     }
 
-    const isMyOwnHouse = loggedUser.toLowerCase() === houseOwner.username.toLowerCase();
+    const isMyOwnHouse = Boolean(savedAccount) && savedAccount.toLowerCase() === houseOwner.username.toLowerCase();
+    if (!isMyOwnHouse) {
+      const decBtn = document.getElementById('decorate-btn');
+      if (decBtn) decBtn.classList.add('hidden');
+    }
+
     document.getElementById('house-owner-title').innerText = `بيت ${houseOwner.username}`;
     document.getElementById('house-meta').innerText = `بيت رقم #${houseOwner.id} • ${houseOwner.village}`;
     document.getElementById('house-usd-balance').innerText = `$${getDollarBalance().toFixed(2)}`;
@@ -515,23 +524,11 @@
         furnitureGroup.add(glowLight);
       }
 
-      // 5. درج الطوابق العلوية عند شراء طابق ($10)
-      if (extraFloors >= 1 || items.includes('item_floor')) {
-        const stairsGroup = new THREE.Group();
-        for (let s = 0; s < 7; s++) {
-          const step = new THREE.Mesh(
-            new THREE.BoxGeometry(2.2, 0.45, 0.85),
-            new THREE.MeshLambertMaterial({ color: 0x92400e })
-          );
-          step.position.set(5.8, 0.45 + s * 0.55, 5.8 - s * 0.72);
-          stairsGroup.add(step);
-        }
-        furnitureGroup.add(stairsGroup);
-      }
+      
 
       // 6. إضافة علم ($2) — محفوظ في Firebase وقابل للتغيير
       if (items.includes('item_flag')) {
-        document.getElementById('choose-flag-btn').classList.remove('hidden');
+        if (isMyOwnHouse) document.getElementById('choose-flag-btn').classList.remove('hidden');
         const selectedCountry = state.flag || getUserSelectedCountry(houseOwner.username);
 
         const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 5.5, 12), new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
@@ -688,7 +685,7 @@
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
 
-      if (clickableFlagMesh && raycaster.intersectObject(clickableFlagMesh).length > 0) {
+     if (isMyOwnHouse && clickableFlagMesh && raycaster.intersectObject(clickableFlagMesh).length > 0) {
         openFlagModal();
         return;
       }

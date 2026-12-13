@@ -101,6 +101,7 @@ function getCart() {
 }
 
 function addToCart(itemId) {
+  if (!localStorage.getItem('qaryatkom_user')) return false;
   const item = STORE_ITEMS.find(i => i.id === itemId);
   if (!item) return false;
   const cart = getCart();
@@ -120,14 +121,16 @@ function clearCart() {
 }
 
 function getHouseFurnitureForUser(username) {
-  const clean = (username || "@ali_dev").trim().toLowerCase();
+  if (!username) return [];
+  const clean = username.trim().toLowerCase();
   const formatted = clean.startsWith('@') ? clean : '@' + clean;
   const allHousesData = JSON.parse(localStorage.getItem('qaryatkom_houses_furniture') || '{}');
   return allHousesData[formatted] || allHousesData[clean] || [];
 }
 
 async function addFurnitureToUserHouse(username, itemIds, newBalance) {
-  const clean = (username || "@ali_dev").trim().toLowerCase();
+  if (!username) return;
+  const clean = username.trim().toLowerCase();
   const formatted = clean.startsWith('@') ? clean : '@' + clean;
   const allHousesData = JSON.parse(localStorage.getItem('qaryatkom_houses_furniture') || '{}');
   const current = allHousesData[formatted] || [];
@@ -140,14 +143,16 @@ async function addFurnitureToUserHouse(username, itemIds, newBalance) {
 }
 
 function getUserSelectedCountry(username) {
-  const clean = (username || "@ali_dev").trim().toLowerCase();
+  if (!username) return AVAILABLE_COUNTRIES[0];
+  const clean = username.trim().toLowerCase();
   const formatted = clean.startsWith('@') ? clean : '@' + clean;
   const flagsMap = JSON.parse(localStorage.getItem('qaryatkom_user_flags') || '{}');
   return flagsMap[formatted] || flagsMap[clean] || AVAILABLE_COUNTRIES[0];
 }
 
 function setUserSelectedCountry(username, countryCode) {
-  const clean = (username || "@ali_dev").trim().toLowerCase();
+  if (!username) return AVAILABLE_COUNTRIES[0];
+  const clean = username.trim().toLowerCase();
   const formatted = clean.startsWith('@') ? clean : '@' + clean;
   const country = AVAILABLE_COUNTRIES.find(c => c.code === countryCode) || AVAILABLE_COUNTRIES[0];
   const flagsMap = JSON.parse(localStorage.getItem('qaryatkom_user_flags') || '{}');
