@@ -24,7 +24,7 @@
       <span id="pay-balance" class="text-2xl font-black text-emerald-400">$10.00</span>
     </div>
 
-    <p class="text-xs text-slate-300 mb-3 font-bold">اختر وسيلة الدفع المناسبة:</p>
+    <p class="text-xs text-slate-300 mb-3 font-bold">اختر وسيلة الدفع المناسبة لشحن رصيدك:</p>
 
     <div class="space-y-2.5 text-xs mb-5">
       <a href="card-checkout.html" class="glass-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer border border-amber-400/40 block">
@@ -38,26 +38,21 @@
         <span class="text-amber-300 font-bold">متاح ←</span>
       </a>
 
-      <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between opacity-75">
+      <a href="https://www.instagram.com/qaryatkom?utm_source=ig_web_button_share_sheet&cnvx=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer border border-cyan-400/30 block">
         <div class="flex items-center gap-3">
           <span class="text-2xl">🏦</span>
           <div>
             <p class="font-bold text-white">التحويلات المحلية / المحافظ الإلكترونية</p>
-            <p class="text-[10px] text-slate-400">العمقي، الكريمي، والحوالات السريعة</p>
+            <p class="text-[10px] text-slate-400">العمقي، الكريمي، والحوالات السريعة (تواصل معنا للشحن الفوري)</p>
           </div>
         </div>
-        <span class="text-cyan-300 font-bold">قريباً</span>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-2 gap-2.5">
-      <button onclick="demoTopUp(10)" class="gold-gradient text-slate-950 font-black text-xs py-3 rounded-xl hover:opacity-95 transition">
-        + شحن تجريبي ($10.00)
-      </button>
-      <a href="store.html" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs py-3 rounded-xl text-center border border-slate-600 transition">
-        🛍️ العودة للمتجر والسلة
+        <span class="text-cyan-300 font-bold">تواصل للشحن ←</span>
       </a>
     </div>
+
+    <a href="store.html" class="block w-full gold-gradient text-slate-950 font-black text-xs py-3.5 rounded-xl text-center shadow-lg hover:opacity-95 transition">
+      🛍️ العودة للمتجر والسلة
+    </a>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -66,11 +61,6 @@
   <script src="assets/js/store-data.js"></script>
   <script>
     document.getElementById('pay-balance').innerText = `$${getDollarBalance().toFixed(2)}`;
-    function demoTopUp(amount) {
-      setDollarBalance(getDollarBalance() + amount);
-      document.getElementById('pay-balance').innerText = `$${getDollarBalance().toFixed(2)}`;
-      alert(`تم إضافة $${amount.toFixed(2)} إلى رصيدك التجريبي!`);
-    }
   </script>
 </body>
 </html>
