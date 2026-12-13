@@ -424,7 +424,7 @@
               <span class="w-6 h-6 rounded-lg ${i === 0 ? 'gold-gradient text-slate-950' : 'bg-slate-800 text-amber-300'} font-black flex items-center justify-center">${i + 1}</span>
               <div>
                 <p class="font-bold text-white">${u.username}</p>
-                <p class="text-[10px] text-slate-400">${u.village} • ${1 + (u.extraFloors || 0)} طابق</p>
+                <p class="text-[10px] text-slate-400">${u.village} • 🏢 ${1 + (u.extraFloors || 0)} • ❤️ ${u.likesCount || 0}</p>
               </div>
             </div>
             <a href="house.html?user=${encodeURIComponent(u.username)}" class="text-[10px] px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">دخول</a>

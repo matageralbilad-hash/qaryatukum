@@ -19,32 +19,44 @@
       <img src="assets/img/logo.jpg" alt="قريتكم" class="w-11 h-11 rounded-xl object-cover border border-amber-400/50 shadow-lg" />
       <div>
         <div class="flex items-center gap-2">
-          <h1 id="house-owner-title" class="text-base md:text-lg font-black gold-text">بيت @ali_dev</h1>
+          <h1 id="house-owner-title" class="text-base md:text-lg font-black gold-text">جاري التحميل...</h1>
           <span id="house-floors-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 font-bold">🏢 طابق 1</span>
         </div>
-        <p id="house-meta" class="text-xs text-slate-300 mt-0.5">بيت رقم #1 • قرية اللهب</p>
+        <p id="house-meta" class="text-xs text-slate-300 mt-0.5">جاري تحميل بيانات البيت...</p>
       </div>
     </div>
 
     <div class="flex items-center gap-2 pointer-events-auto">
-      <a href="payment.html" class="glass-panel hover:border-emerald-400 px-3.5 py-2.5 rounded-2xl text-xs font-black text-emerald-400">
+      <button id="like-house-btn" onclick="handleLikeHouseClick()" class="glass-panel hover:border-rose-400 px-3.5 py-2.5 rounded-2xl text-xs font-black text-rose-300 flex items-center gap-1.5 transition">
+        <span id="like-heart-icon">🤍</span>
+        <span>إعجاب</span>
+        <span id="house-likes-count" class="px-1.5 py-0.2 rounded-full bg-rose-500/25 text-white text-[11px]">0</span>
+      </button>
+
+      <button onclick="openGuestbookModal()" class="glass-panel hover:border-cyan-400 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-cyan-300 flex items-center gap-1.5">
+        <span>📖</span>
+        <span>دفتر الزوار</span>
+        <span id="guestbook-count-badge" class="px-1.5 py-0.2 rounded-full bg-cyan-500/25 text-white text-[10px]">0</span>
+      </button>
+
+      <a href="payment.html" class="glass-panel hover:border-emerald-400 px-3 py-2.5 rounded-2xl text-xs font-black text-emerald-400 hidden sm:flex items-center gap-1">
         💵 <span id="house-usd-balance">$10.00</span>
       </a>
 
-      <a href="store.html" class="glass-panel hover:border-amber-400 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-amber-300 flex items-center gap-1">
-        <span>🛍️ المتجر والسلة</span>
+      <a href="store.html" class="glass-panel hover:border-amber-400 px-3 py-2.5 rounded-2xl text-xs font-bold text-amber-300 flex items-center gap-1">
+        <span>🛍️ المتجر</span>
         <span id="house-cart-count" class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px]">0</span>
       </a>
 
       <button onclick="exitHouseToVillage()" class="gold-gradient text-slate-950 font-black text-xs px-4 py-2.5 rounded-2xl shadow-lg hover:opacity-95 transition">
-        🚪 الخروج للقرية
+        🚪 خروج
       </button>
     </div>
   </header>
 
   <div class="fixed top-24 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
     <div class="glass-panel rounded-full px-4 py-1.5 text-[11px] text-amber-200 whitespace-nowrap">
-      📱 المس الأرضية للمشي • 🛋️ اضغط على الكنبة ليجلس الرجل • 🎮 غرفة القيمز مستقلة بالكامل بجانب غرفتك!
+      📱 المس الأرضية للمشي • ❤️ اضغط إعجاب أو اترك رسالة في دفتر الزوار • 👘 غيّر ملابسك من خزانة الملابس
     </div>
   </div>
 
@@ -63,7 +75,7 @@
       <div class="text-xs font-black text-amber-300 border-b border-slate-800 pb-1.5 mb-2">💬 سوالف أهل البيت</div>
       <div id="majlis-chat-box" class="space-y-1.5 overflow-y-auto custom-scroll text-xs max-h-32 pr-1">
         <div class="bg-amber-500/10 border border-amber-400/20 rounded-xl p-2 text-amber-200">
-          ✨ أهلاً بك! جميع تعديلات بيتك وأثاثك محفوظة سحابياً في Firebase.
+          ✨ أهلاً بك! اترك بصمتك في دفتر الزوار أو اضغط إعجاب بالبيت.
         </div>
       </div>
       <div class="flex gap-1.5 mt-2">
@@ -76,7 +88,11 @@
   <nav class="fixed bottom-3 left-3 right-3 z-20 flex items-center justify-center pointer-events-none">
     <div class="glass-panel rounded-2xl p-2 flex items-center gap-2 overflow-x-auto max-w-full pointer-events-auto">
       <button id="decorate-btn" onclick="openDecorateModal()" class="gold-gradient text-slate-950 font-black text-xs px-4 py-2 rounded-xl shadow-md hover:scale-105 transition flex items-center gap-1.5 whitespace-nowrap">
-        <span>✨</span> زيّن بيتك (المتجر)
+        <span>✨</span> زيّن بيتك
+      </button>
+
+      <button id="wardrobe-btn" onclick="openWardrobeModal()" class="px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/40 text-xs font-bold text-purple-200 whitespace-nowrap">
+        👘 ملابسي
       </button>
 
       <button id="sit-sofa-btn" onclick="toggleSitOnSofa()" class="hidden px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-xs font-bold text-amber-200 whitespace-nowrap">
@@ -84,7 +100,7 @@
       </button>
 
       <button id="goto-gaming-btn" onclick="focusGamingRoom()" class="hidden px-3.5 py-2 rounded-xl bg-blue-600/30 hover:bg-blue-500/45 border border-cyan-400/50 text-xs font-bold text-cyan-200 whitespace-nowrap">
-        🎮 غرفة القيمز الزرقاء
+        🎮 غرفة القيمز
       </button>
 
       <button id="goto-main-btn" onclick="focusMainRoom()" class="hidden px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white whitespace-nowrap">
@@ -92,7 +108,7 @@
       </button>
 
       <button id="choose-flag-btn" onclick="openFlagModal()" class="hidden px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-xs font-bold text-cyan-200 whitespace-nowrap">
-        🚩 تغيير دولة العلم
+        🚩 العلم
       </button>
 
       <div class="hidden md:flex items-center gap-1.5 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-700 text-xs">
@@ -109,12 +125,52 @@
     </div>
   </nav>
 
+  <div id="guestbook-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-lg rounded-3xl p-5 border border-cyan-400/40 flex flex-col max-h-[85vh]">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+        <div>
+          <h3 class="text-base font-black text-cyan-300">📖 دفتر زوار البيت</h3>
+          <p class="text-[11px] text-slate-400">اترك رسالة ذكرى لصاحب البيت (تظهر للجميع)</p>
+        </div>
+        <button onclick="document.getElementById('guestbook-modal').classList.add('hidden')" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white">✕</button>
+      </div>
+
+      <div class="flex gap-2 mb-3">
+        <input id="guestbook-input" type="text" maxlength="140" placeholder="اكتب رسالة جميلة لصاحب البيت..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white outline-none focus:border-cyan-400" />
+        <button onclick="submitGuestbookNote()" class="gold-gradient text-slate-950 font-black text-xs px-4 py-2 rounded-xl shrink-0">توقيع ✍️</button>
+      </div>
+
+      <div id="guestbook-notes-list" class="space-y-2 overflow-y-auto custom-scroll pr-1 text-xs flex-1">
+        <p class="text-center text-slate-400 py-6">لا توجد رسائل في دفتر الزوار بعد. كن أول من يوقّع!</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="wardrobe-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-xl rounded-3xl p-5 border border-purple-400/40 flex flex-col max-h-[85vh]">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+        <div>
+          <h3 class="text-base font-black text-purple-300">👘 خزانة الملابس وتخصيص الشخصية</h3>
+          <p class="text-[11px] text-slate-400">اختر زيك المفضل ليظهر في غرفتك وأثناء تجولك في القرى</p>
+        </div>
+        <button onclick="document.getElementById('wardrobe-modal').classList.add('hidden')" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white">✕</button>
+      </div>
+
+      <div id="wardrobe-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto custom-scroll pr-1 text-xs"></div>
+
+      <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
+        <span class="text-[11px] text-slate-400">الملابس الجديدة تُشترى من المتجر</span>
+        <a href="store.html" class="gold-gradient text-slate-950 font-black text-xs px-4 py-2 rounded-xl">🛍️ المتجر</a>
+      </div>
+    </div>
+  </div>
+
   <div id="decorate-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 md:p-6">
     <div class="glass-panel w-full max-w-3xl rounded-3xl border border-amber-400/40 flex flex-col max-h-[86vh] overflow-hidden">
       <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/70">
         <div>
           <h2 class="text-base md:text-lg font-black gold-text">✨ زيّن غرفتك الحضرمية</h2>
-          <p class="text-xs text-slate-300 mt-0.5">اختر الأثاث أو غرفة القيمز الزرقاء أو الطابق الإضافي؛ تُحفظ سحابياً إلى الأبد</p>
+          <p class="text-xs text-slate-300 mt-0.5">اختر الأثاث أو غرفة القيمز أو الملابس؛ تُحفظ سحابياً إلى الأبد</p>
         </div>
         <button onclick="closeDecorateModal()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">✕</button>
       </div>
@@ -160,8 +216,20 @@
       village: "قرية النسور",
       villageFile: "index.html",
       online: false,
-      extraFloors: 0
+      extraFloors: 0,
+      likesCount: 0
     };
+
+    const isMyOwnHouse = Boolean(savedAccount) && savedAccount.toLowerCase() === houseOwner.username.toLowerCase();
+
+    if (!isMyOwnHouse) {
+      const decBtn = document.getElementById('decorate-btn');
+      if (decBtn) decBtn.classList.add('hidden');
+    }
+    if (!savedAccount) {
+      const wBtn = document.getElementById('wardrobe-btn');
+      if (wBtn) wBtn.classList.add('hidden');
+    }
 
     if (typeof fetchSingleCitizen === 'function') {
       fetchSingleCitizen(requestedUser, (citizen) => {
@@ -170,14 +238,9 @@
           document.getElementById('house-owner-title').innerText = `بيت ${citizen.username}`;
           document.getElementById('house-meta').innerText = `بيت رقم #${citizen.id} • ${citizen.village} ✅`;
           document.getElementById('house-floors-badge').innerText = `🏢 ${1 + (citizen.extraFloors || 0)} طوابق`;
+          document.getElementById('house-likes-count').innerText = citizen.likesCount || 0;
         }
       });
-    }
-
-    const isMyOwnHouse = Boolean(savedAccount) && savedAccount.toLowerCase() === houseOwner.username.toLowerCase();
-    if (!isMyOwnHouse) {
-      const decBtn = document.getElementById('decorate-btn');
-      if (decBtn) decBtn.classList.add('hidden');
     }
 
     document.getElementById('house-owner-title').innerText = `بيت ${houseOwner.username}`;
@@ -200,6 +263,103 @@
         <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300">🚶 زائر</span>
       </div>` : ''}
     `;
+
+    if (typeof listenToHouseLikes === 'function') {
+      listenToHouseLikes(houseOwner.username, loggedUser, ({ count, isLikedByMe }) => {
+        document.getElementById('house-likes-count').innerText = count;
+        document.getElementById('like-heart-icon').innerText = isLikedByMe ? '❤️' : '🤍';
+      });
+    }
+
+    async function handleLikeHouseClick() {
+      if (typeof toggleLikeHouse === 'function') {
+        const res = await toggleLikeHouse(houseOwner.username, loggedUser);
+        document.getElementById('house-likes-count').innerText = res.count;
+        document.getElementById('like-heart-icon').innerText = res.liked ? '❤️' : '🤍';
+      }
+    }
+
+    function openGuestbookModal() {
+      document.getElementById('guestbook-modal').classList.remove('hidden');
+    }
+
+    function submitGuestbookNote() {
+      const inp = document.getElementById('guestbook-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      if (typeof addGuestbookNote === 'function') {
+        addGuestbookNote(houseOwner.username, loggedUser, txt);
+      }
+      inp.value = '';
+    }
+    document.getElementById('guestbook-input').addEventListener('keypress', e => { if (e.key === 'Enter') submitGuestbookNote(); });
+
+    if (typeof listenToGuestbook === 'function') {
+      listenToGuestbook(houseOwner.username, (notes) => {
+        document.getElementById('guestbook-count-badge').innerText = notes.length;
+        const box = document.getElementById('guestbook-notes-list');
+        if (notes.length === 0) {
+          box.innerHTML = `<p class="text-center text-slate-400 py-6">لا توجد رسائل في دفتر الزوار بعد. كن أول من يوقّع!</p>`;
+        } else {
+          box.innerHTML = notes.map(n => `
+            <div class="glass-card rounded-2xl p-3">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-black text-cyan-300">${n.author}</span>
+                <span class="text-[10px] text-slate-500">${new Date(n.timestamp).toLocaleDateString('ar-EG')}</span>
+              </div>
+              <p class="text-slate-200 leading-relaxed">${n.message}</p>
+            </div>
+          `).join('');
+        }
+      });
+    }
+
+    function openWardrobeModal() {
+      if (!savedAccount) return;
+      const owned = getHouseFurnitureForUser(savedAccount);
+      const currentAv = getLocalOrDefaultAvatar(savedAccount);
+
+      document.getElementById('wardrobe-grid').innerHTML = AVATAR_CATALOG.map(av => {
+        const unlocked = av.isFree || owned.includes(av.id);
+        const isEquipped = currentAv.robeColor === av.robeColor && currentAv.bishtColor === av.bishtColor;
+        return `
+          <div class="glass-card rounded-2xl p-3.5 flex flex-col justify-between ${isEquipped ? 'border-purple-400' : ''}">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-2xl">${av.icon}</span>
+                <span class="text-[10px] font-bold ${unlocked ? 'text-emerald-400' : 'text-amber-300'}">${unlocked ? '✓ متاح' : '$' + av.price.toFixed(2)}</span>
+              </div>
+              <h4 class="font-bold text-white mt-2">${av.name}</h4>
+              <p class="text-[11px] text-slate-400 mt-1">${av.desc}</p>
+            </div>
+            ${unlocked
+              ? `<button onclick="equipAvatarOutfit('${av.id}')" class="mt-3 w-full py-2 rounded-xl ${isEquipped ? 'bg-emerald-500/25 text-emerald-300' : 'bg-purple-500/25 hover:bg-purple-500/40 text-purple-200'} font-bold transition">
+                  ${isEquipped ? '✓ ترتديه الآن' : '👕 ارتداء هذا الزي'}
+                 </button>`
+              : `<button onclick="addDecorToStoreCart('${av.id}', '${av.name}')" class="mt-3 w-full py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 font-bold transition">
+                  + أضف للسلة ($${av.price.toFixed(2)})
+                 </button>`
+            }
+          </div>
+        `;
+      }).join('');
+      document.getElementById('wardrobe-modal').classList.remove('hidden');
+    }
+
+    function equipAvatarOutfit(avatarId) {
+      if (!savedAccount) return;
+      const found = AVATAR_CATALOG.find(a => a.id === avatarId);
+      if (!found) return;
+      const newStyle = {
+        robeColor: found.robeColor,
+        turbanColor: found.turbanColor,
+        bishtColor: found.bishtColor || null,
+        label: found.name
+      };
+      syncSaveUserAvatar(savedAccount, newStyle);
+      updateActiveManOutfit(newStyle);
+      openWardrobeModal();
+    }
 
     function openDecorateModal() {
       document.getElementById('decorate-items-grid').innerHTML = STORE_ITEMS.map(item => `
@@ -245,9 +405,6 @@
       renderDynamicFurniture(latestHouseState);
     }
 
-    // =========================================================
-    // إعداد المشهد ثلاثي الأبعاد للغرفة الرئيسية + غرفة القيمز المستقلة
-    // =========================================================
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x141824);
 
@@ -266,83 +423,54 @@
     controls.maxDistance = 32;
     controls.target.set(0, 1.8, 0);
 
-    const hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x8d6e63, 1.15);
-    scene.add(hemiLight);
+    scene.add(new THREE.HemisphereLight(0xfffbeb, 0x8d6e63, 1.15));
     const dirLight = new THREE.DirectionalLight(0xfff3cd, 0.75);
     dirLight.position.set(8, 16, 10);
     scene.add(dirLight);
 
-    // أرضية الغرفة الرئيسية
-    const floorMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(16, 0.4, 16),
-      new THREE.MeshLambertMaterial({ color: 0xc89d74 })
-    );
+    const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(16, 0.4, 16), new THREE.MeshLambertMaterial({ color: 0xc89d74 }));
     scene.add(floorMesh);
 
-    const borderLine = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(16.05, 0.42, 16.05)),
-      new THREE.LineBasicMaterial({ color: 0xf8fafc })
-    );
+    const borderLine = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(16.05, 0.42, 16.05)), new THREE.LineBasicMaterial({ color: 0xf8fafc }));
     scene.add(borderLine);
 
     const wallMat = new THREE.MeshLambertMaterial({ color: 0xd6ad85 });
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(16, 7.5, 0.4), wallMat);
-    backWall.position.set(0, 3.75, -8);
-    scene.add(backWall);
-
-    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 7.5, 16), wallMat);
-    leftWall.position.set(-8, 3.75, 0);
-    scene.add(leftWall);
-
-    // الجدار الأيمن (قابل للاستبدال بجدار فيه باب مفتوح عند شراء غرفة القيمز المستقلة!)
-    const solidRightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 7.5, 16), wallMat);
-    solidRightWall.position.set(8, 3.75, 0);
-    scene.add(solidRightWall);
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(16, 7.5, 0.4), wallMat); backWall.position.set(0, 3.75, -8); scene.add(backWall);
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 7.5, 16), wallMat); leftWall.position.set(-8, 3.75, 0); scene.add(leftWall);
+    const solidRightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 7.5, 16), wallMat); solidRightWall.position.set(8, 3.75, 0); scene.add(solidRightWall);
 
     [-3.5, 0, 3.5].forEach(wx => {
       const winFrame = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.8, 0.46), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-      winFrame.position.set(wx, 4.2, -7.98);
-      scene.add(winFrame);
+      winFrame.position.set(wx, 4.2, -7.98); scene.add(winFrame);
       const winPane = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.3, 0.5), new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
-      winPane.position.set(wx, 4.2, -7.98);
-      scene.add(winPane);
+      winPane.position.set(wx, 4.2, -7.98); scene.add(winPane);
     });
 
     const door = new THREE.Mesh(new THREE.BoxGeometry(2.4, 4.5, 0.48), new THREE.MeshLambertMaterial({ color: 0x78350f }));
-    door.position.set(-6.2, 2.25, -7.95);
-    scene.add(door);
+    door.position.set(-6.2, 2.25, -7.95); scene.add(door);
 
-    // شخصية الرجل مع دعم الجلوس على الكنبة
-    function createManCharacter(robeColor = 0xffffff, turbanColor = 0xd4af37) {
-      const man = new THREE.Group();
-      const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 2.1, 16), new THREE.MeshLambertMaterial({ color: robeColor }));
-      robe.position.y = 1.25;
-      robe.name = "robe";
-      man.add(robe);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), new THREE.MeshLambertMaterial({ color: 0xfde68a }));
-      head.position.y = 2.65;
-      head.name = "head";
-      man.add(head);
-      const turban = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.14, 10, 20), new THREE.MeshLambertMaterial({ color: turbanColor }));
-      turban.rotation.x = Math.PI / 2;
-      turban.position.y = 2.9;
-      turban.name = "turban";
-      man.add(turban);
-      return man;
-    }
-
-    const activeMan = createManCharacter(0xffffff, 0xd4af37);
+    let activeMan = buildCustomManMesh(savedAccount ? getLocalOrDefaultAvatar(savedAccount) : null);
     activeMan.position.set(0, 0.2, 3.2);
     scene.add(activeMan);
 
-    const touchTargetRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.45, 0.7, 24),
-      new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
-    );
-    touchTargetRing.rotation.x = -Math.PI / 2;
-    touchTargetRing.position.y = 0.23;
-    touchTargetRing.visible = false;
-    scene.add(touchTargetRing);
+    function updateActiveManOutfit(avatarStyle) {
+      const pos = activeMan.position.clone();
+      const sy = activeMan.scale.y;
+      scene.remove(activeMan);
+      activeMan = buildCustomManMesh(avatarStyle);
+      activeMan.position.copy(pos);
+      activeMan.scale.y = sy;
+      scene.add(activeMan);
+    }
+
+    if (savedAccount && typeof listenToUserHouseState === 'function') {
+      listenToUserHouseState(savedAccount, (st) => {
+        if (st && st.avatar) updateActiveManOutfit(st.avatar);
+      });
+    }
+
+    const touchTargetRing = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.7, 24), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
+    touchTargetRing.rotation.x = -Math.PI / 2; touchTargetRing.position.y = 0.23; touchTargetRing.visible = false; scene.add(touchTargetRing);
 
     let targetWalkPos = null;
     let isSitting = false;
@@ -366,7 +494,6 @@
         targetWalkPos = null;
         touchTargetRing.visible = false;
         isSitting = true;
-        // وضعية الجلوس المريح فوق الكنبة الكبيرة
         activeMan.position.set(0, 0.85, -5.6);
         activeMan.scale.y = 0.78;
         const btn = document.getElementById('sit-sofa-btn');
@@ -388,15 +515,9 @@
       targetWalkPos = new THREE.Vector3(0, 0.2, 2.5);
     };
 
-    function clampX(val) {
-      const maxX = hasGamingRoom ? 20.8 : 6.8;
-      return Math.max(-6.8, Math.min(maxX, val));
-    }
+    function clampX(val) { return Math.max(-6.8, Math.min(hasGamingRoom ? 20.8 : 6.8, val)); }
     function clampZ(val) { return Math.max(-6.8, Math.min(6.8, val)); }
-
-    function checkDoorExit() {
-      if (activeMan.position.x < -4.8 && activeMan.position.z < -6.3) exitHouseToVillage();
-    }
+    function checkDoorExit() { if (activeMan.position.x < -4.8 && activeMan.position.z < -6.3) exitHouseToVillage(); }
 
     window.moveManByStep = function(dx, dz) {
       standUpMan();
@@ -407,9 +528,6 @@
       checkDoorExit();
     };
 
-    // =========================================================
-    // مجموعة الأثاث الديناميكية (تُبنى وتتحدث فورياً من Firebase)
-    // =========================================================
     const furnitureGroup = new THREE.Group();
     scene.add(furnitureGroup);
 
@@ -420,9 +538,7 @@
 
     function renderDynamicFurniture(state) {
       latestHouseState = state;
-      while (furnitureGroup.children.length > 0) {
-        furnitureGroup.remove(furnitureGroup.children[0]);
-      }
+      while (furnitureGroup.children.length > 0) furnitureGroup.remove(furnitureGroup.children[0]);
       clickableFlagMesh = null;
       clickableSofaMesh = null;
       clickableGamingFloor = null;
@@ -431,68 +547,39 @@
       const extraFloors = Number(state.extraFloors || 0);
       document.getElementById('house-floors-badge').innerText = `🏢 ${1 + extraFloors} طابق`;
 
-      // 1. سجادة على طول الغرفة ($6)
       if (items.includes('item_carpet')) {
-        const carpet = new THREE.Mesh(
-          new THREE.BoxGeometry(7.0, 0.08, 14.6),
-          new THREE.MeshLambertMaterial({ color: 0x991b1b })
-        );
-        carpet.position.set(0, 0.22, 0);
-        furnitureGroup.add(carpet);
-
-        const carpetTrim = new THREE.Mesh(
-          new THREE.BoxGeometry(7.35, 0.06, 14.95),
-          new THREE.MeshLambertMaterial({ color: 0xd4af37 })
-        );
-        carpetTrim.position.set(0, 0.21, 0);
-        furnitureGroup.add(carpetTrim);
+        const carpet = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.08, 14.6), new THREE.MeshLambertMaterial({ color: 0x991b1b }));
+        carpet.position.set(0, 0.22, 0); furnitureGroup.add(carpet);
+        const carpetTrim = new THREE.Mesh(new THREE.BoxGeometry(7.35, 0.06, 14.95), new THREE.MeshLambertMaterial({ color: 0xd4af37 }));
+        carpetTrim.position.set(0, 0.21, 0); furnitureGroup.add(carpetTrim);
       }
 
-      // 2. كنبة كبيرة مريحة لنفرين وقابلة للجلوس ($7)
       if (items.includes('item_sofa')) {
         document.getElementById('sit-sofa-btn').classList.remove('hidden');
         const sofaGroup = new THREE.Group();
-
-        // قاعدة كبيرة فخمة
         const base = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.75, 2.5), new THREE.MeshLambertMaterial({ color: 0x78350f }));
         base.position.y = 0.55; sofaGroup.add(base);
-
-        // وسائد الجلوس المريحة
         const cushion1 = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.45, 2.2), new THREE.MeshLambertMaterial({ color: 0xd4af37 }));
         cushion1.position.set(-1.55, 1.05, 0.1); sofaGroup.add(cushion1);
-
         const cushion2 = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.45, 2.2), new THREE.MeshLambertMaterial({ color: 0xd4af37 }));
         cushion2.position.set(1.55, 1.05, 0.1); sofaGroup.add(cushion2);
-
-        // مسند الظهر العالي
         const back = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.65, 0.55), new THREE.MeshLambertMaterial({ color: 0xb45309 }));
         back.position.set(0, 1.75, -0.95); sofaGroup.add(back);
-
-        // مساند اليدين الجانبية
         const armL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.2, 2.5), new THREE.MeshLambertMaterial({ color: 0x92400e }));
         armL.position.set(-3.15, 1.25, 0); sofaGroup.add(armL);
         const armR = armL.clone(); armR.position.set(3.15, 1.25, 0); sofaGroup.add(armR);
-
-        // مخدات ديكور صغيرة
         [-2.2, 2.2].forEach(px => {
           const p = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.75, 0.35), new THREE.MeshLambertMaterial({ color: 0xfef3c7 }));
-          p.position.set(px, 1.55, -0.5);
-          sofaGroup.add(p);
+          p.position.set(px, 1.55, -0.5); sofaGroup.add(p);
         });
-
         sofaGroup.position.set(0, 0, -5.8);
         furnitureGroup.add(sofaGroup);
 
-        // صندوق نقر شفاف للجلوس المباشر على الكنبة
-        clickableSofaMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(7.0, 2.6, 2.8),
-          new THREE.MeshBasicMaterial({ visible: false })
-        );
+        clickableSofaMesh = new THREE.Mesh(new THREE.BoxGeometry(7.0, 2.6, 2.8), new THREE.MeshBasicMaterial({ visible: false }));
         clickableSofaMesh.position.set(0, 1.3, -5.8);
         furnitureGroup.add(clickableSofaMesh);
       }
 
-      // 3. سرير نوم مريح ($5)
       if (items.includes('item_bed')) {
         const bedGroup = new THREE.Group();
         const frame = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.75, 5.0), new THREE.MeshLambertMaterial({ color: 0x78350f }));
@@ -507,33 +594,19 @@
         furnitureGroup.add(bedGroup);
       }
 
-      // 4. إضاءة وسري / ليد سري ($3)
       if (items.includes('item_secret_led')) {
         const ledMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
-        const stripBack = new THREE.Mesh(new THREE.BoxGeometry(15.6, 0.2, 0.2), ledMat);
-        stripBack.position.set(0, 7.2, -7.75);
-        furnitureGroup.add(stripBack);
-        const stripLeft = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 15.6), ledMat);
-        stripLeft.position.set(-7.75, 7.2, 0);
-        furnitureGroup.add(stripLeft);
-        const stripRight = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 15.6), ledMat);
-        stripRight.position.set(7.75, 7.2, 0);
-        furnitureGroup.add(stripRight);
-        const glowLight = new THREE.PointLight(0xfef08a, 1.0, 20);
-        glowLight.position.set(0, 6.8, 0);
-        furnitureGroup.add(glowLight);
+        const stripBack = new THREE.Mesh(new THREE.BoxGeometry(15.6, 0.2, 0.2), ledMat); stripBack.position.set(0, 7.2, -7.75); furnitureGroup.add(stripBack);
+        const stripLeft = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 15.6), ledMat); stripLeft.position.set(-7.75, 7.2, 0); furnitureGroup.add(stripLeft);
+        const stripRight = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 15.6), ledMat); stripRight.position.set(7.75, 7.2, 0); furnitureGroup.add(stripRight);
+        const glowLight = new THREE.PointLight(0xfef08a, 1.0, 20); glowLight.position.set(0, 6.8, 0); furnitureGroup.add(glowLight);
       }
 
-      
-
-      // 6. إضافة علم ($2) — محفوظ في Firebase وقابل للتغيير
       if (items.includes('item_flag')) {
         if (isMyOwnHouse) document.getElementById('choose-flag-btn').classList.remove('hidden');
         const selectedCountry = state.flag || getUserSelectedCountry(houseOwner.username);
-
         const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 5.5, 12), new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
-        pole.position.set(-6.5, 2.95, -2.5);
-        furnitureGroup.add(pole);
+        pole.position.set(-6.5, 2.95, -2.5); furnitureGroup.add(pole);
 
         const fCanvas = document.createElement('canvas');
         fCanvas.width = 256; fCanvas.height = 160;
@@ -541,122 +614,64 @@
         fctx.fillStyle = selectedCountry.colors[0]; fctx.fillRect(0, 0, 256, 54);
         fctx.fillStyle = selectedCountry.colors[1]; fctx.fillRect(0, 54, 256, 52);
         fctx.fillStyle = selectedCountry.colors[2]; fctx.fillRect(0, 106, 256, 54);
-        fctx.fillStyle = "rgba(0,0,0,0.45)";
-        fctx.fillRect(40, 55, 176, 50);
-        fctx.fillStyle = "#ffffff";
-        fctx.font = "bold 26px Cairo, sans-serif";
+        fctx.fillStyle = "rgba(0,0,0,0.45)"; fctx.fillRect(40, 55, 176, 50);
+        fctx.fillStyle = "#ffffff"; fctx.font = "bold 26px Cairo, sans-serif";
         fctx.textAlign = "center"; fctx.textBaseline = "middle";
         fctx.fillText(selectedCountry.name, 128, 80);
 
-        clickableFlagMesh = new THREE.Mesh(
-          new THREE.PlaneGeometry(2.8, 1.75),
-          new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(fCanvas), side: THREE.DoubleSide })
-        );
+        clickableFlagMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.75), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(fCanvas), side: THREE.DoubleSide }));
         clickableFlagMesh.position.set(-5.1, 4.7, -2.5);
         furnitureGroup.add(clickableFlagMesh);
       }
 
-      // 7. غرفة قيمز ولادية مستقلة بالكامل باللون الأزرق بجانب الغرفة ($20)
       if (items.includes('item_gaming_room')) {
         hasGamingRoom = true;
         solidRightWall.visible = false;
         document.getElementById('goto-gaming-btn').classList.remove('hidden');
         document.getElementById('goto-main-btn').classList.remove('hidden');
 
-        // جدار فاصل به ممر/باب مفتوح مضيء بالأزرق بين الغرفتين
-        const divPart1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 7.5, 5.5), wallMat);
-        divPart1.position.set(8, 3.75, -5.25);
-        furnitureGroup.add(divPart1);
+        const divPart1 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 7.5, 5.5), wallMat); divPart1.position.set(8, 3.75, -5.25); furnitureGroup.add(divPart1);
+        const divPart2 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 7.5, 5.5), wallMat); divPart2.position.set(8, 3.75, 5.25); furnitureGroup.add(divPart2);
+        const divTop = new THREE.Mesh(new THREE.BoxGeometry(0.4, 2.3, 5.0), wallMat); divTop.position.set(8, 6.35, 0); furnitureGroup.add(divTop);
+        const archFrame = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.25, 5.2), new THREE.MeshBasicMaterial({ color: 0x00d2ff })); archFrame.position.set(8, 5.2, 0); furnitureGroup.add(archFrame);
 
-        const divPart2 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 7.5, 5.5), wallMat);
-        divPart2.position.set(8, 3.75, 5.25);
-        furnitureGroup.add(divPart2);
-
-        const divTop = new THREE.Mesh(new THREE.BoxGeometry(0.4, 2.3, 5.0), wallMat);
-        divTop.position.set(8, 6.35, 0);
-        furnitureGroup.add(divTop);
-
-        // إطار نيون أزرق حول بوابة غرفة القيمز
-        const archFrame = new THREE.Mesh(
-          new THREE.BoxGeometry(0.55, 0.25, 5.2),
-          new THREE.MeshBasicMaterial({ color: 0x00d2ff })
-        );
-        archFrame.position.set(8, 5.2, 0);
-        furnitureGroup.add(archFrame);
-
-        // الغرفة الزرقاء المستقلة (x من 8 إلى 22)
         const gRoom = new THREE.Group();
         gRoom.position.set(15, 0, 0);
-
-        const gFloor = new THREE.Mesh(
-          new THREE.BoxGeometry(14, 0.4, 16),
-          new THREE.MeshLambertMaterial({ color: 0x071a40 })
-        );
+        const gFloor = new THREE.Mesh(new THREE.BoxGeometry(14, 0.4, 16), new THREE.MeshLambertMaterial({ color: 0x071a40 }));
         gRoom.add(gFloor);
         clickableGamingFloor = gFloor;
 
-        const gBorder = new THREE.LineSegments(
-          new THREE.EdgesGeometry(new THREE.BoxGeometry(14.05, 0.44, 16.05)),
-          new THREE.LineBasicMaterial({ color: 0x00d2ff })
-        );
+        const gBorder = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(14.05, 0.44, 16.05)), new THREE.LineBasicMaterial({ color: 0x00d2ff }));
         gRoom.add(gBorder);
 
         const blueWallMat = new THREE.MeshLambertMaterial({ color: 0x0b2559 });
-        const gBackWall = new THREE.Mesh(new THREE.BoxGeometry(14, 7.5, 0.4), blueWallMat);
-        gBackWall.position.set(0, 3.75, -8);
-        gRoom.add(gBackWall);
+        const gBackWall = new THREE.Mesh(new THREE.BoxGeometry(14, 7.5, 0.4), blueWallMat); gBackWall.position.set(0, 3.75, -8); gRoom.add(gBackWall);
+        const gRightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 7.5, 16), blueWallMat); gRightWall.position.set(7, 3.75, 0); gRoom.add(gRightWall);
 
-        const gRightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 7.5, 16), blueWallMat);
-        gRightWall.position.set(7, 3.75, 0);
-        gRoom.add(gRightWall);
-
-        // أشرطة نيون زرقاء خيالية على الجدران والسقف
         const neonMat = new THREE.MeshBasicMaterial({ color: 0x00d2ff });
-        const nBack = new THREE.Mesh(new THREE.BoxGeometry(13.4, 0.2, 0.2), neonMat);
-        nBack.position.set(0, 7.1, -7.7); gRoom.add(nBack);
-        const nRight = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 15.4), neonMat);
-        nRight.position.set(6.7, 7.1, 0); gRoom.add(nRight);
-        const nWallBar1 = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.22, 0.15), neonMat);
-        nWallBar1.position.set(0, 5.4, -7.7); gRoom.add(nWallBar1);
+        const nBack = new THREE.Mesh(new THREE.BoxGeometry(13.4, 0.2, 0.2), neonMat); nBack.position.set(0, 7.1, -7.7); gRoom.add(nBack);
+        const nRight = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 15.4), neonMat); nRight.position.set(6.7, 7.1, 0); gRoom.add(nRight);
+        const nWallBar1 = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.22, 0.15), neonMat); nWallBar1.position.set(0, 5.4, -7.7); gRoom.add(nWallBar1);
 
-        // مكتب القيمز الواسع
-        const desk = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.25, 2.2), new THREE.MeshLambertMaterial({ color: 0x0f172a }));
-        desk.position.set(0.5, 1.9, -5.8); gRoom.add(desk);
-        const deskEdge = new THREE.Mesh(new THREE.BoxGeometry(7.25, 0.12, 2.25), neonMat);
-        deskEdge.position.set(0.5, 1.85, -5.8); gRoom.add(deskEdge);
-
+        const desk = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.25, 2.2), new THREE.MeshLambertMaterial({ color: 0x0f172a })); desk.position.set(0.5, 1.9, -5.8); gRoom.add(desk);
+        const deskEdge = new THREE.Mesh(new THREE.BoxGeometry(7.25, 0.12, 2.25), neonMat); deskEdge.position.set(0.5, 1.85, -5.8); gRoom.add(deskEdge);
         [-2.8, 3.8].forEach(lx => {
           const leg = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1.8, 2.0), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
           leg.position.set(lx, 0.95, -5.8); gRoom.add(leg);
         });
 
-        // شاشة القيمز العريضة المضيئة بالأزرق
-        const tvFrame = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.3, 0.2), new THREE.MeshBasicMaterial({ color: 0x0284c7 }));
-        tvFrame.position.set(0.5, 3.4, -6.4); gRoom.add(tvFrame);
-        const tvScreen = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 2.05), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-        tvScreen.position.set(0.5, 3.4, -6.28); gRoom.add(tvScreen);
+        const tvFrame = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.3, 0.2), new THREE.MeshBasicMaterial({ color: 0x0284c7 })); tvFrame.position.set(0.5, 3.4, -6.4); gRoom.add(tvFrame);
+        const tvScreen = new THREE.Mesh(new THREE.PlaneGeometry(4.3, 2.05), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); tvScreen.position.set(0.5, 3.4, -6.28); gRoom.add(tvScreen);
 
-        // جهاز البلايستيشن PS5 + يدين تحكم
-        const ps5 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.1, 0.65), new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
-        ps5.position.set(3.3, 2.55, -5.7); gRoom.add(ps5);
-        const ps5Glow = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.05, 0.12), neonMat);
-        ps5Glow.position.set(3.3, 2.55, -5.7); gRoom.add(ps5Glow);
+        const ps5 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.1, 0.65), new THREE.MeshBasicMaterial({ color: 0xf8fafc })); ps5.position.set(3.3, 2.55, -5.7); gRoom.add(ps5);
+        const ps5Glow = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.05, 0.12), neonMat); ps5Glow.position.set(3.3, 2.55, -5.7); gRoom.add(ps5Glow);
 
-        // كرسي قيمز أزرق احترافي
-        const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.3, 1.6), new THREE.MeshLambertMaterial({ color: 0x0369a1 }));
-        chairSeat.position.set(0.5, 1.1, -3.2); gRoom.add(chairSeat);
-        const chairBack = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.2, 0.3), new THREE.MeshLambertMaterial({ color: 0x0284c7 }));
-        chairBack.position.set(0.5, 2.2, -2.5); gRoom.add(chairBack);
+        const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.3, 1.6), new THREE.MeshLambertMaterial({ color: 0x0369a1 })); chairSeat.position.set(0.5, 1.1, -3.2); gRoom.add(chairSeat);
+        const chairBack = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.2, 0.3), new THREE.MeshLambertMaterial({ color: 0x0284c7 })); chairBack.position.set(0.5, 2.2, -2.5); gRoom.add(chairBack);
 
-        // سجادة قيمز دائرية زرقاء
-        const gRug = new THREE.Mesh(new THREE.CircleGeometry(3.8, 36), new THREE.MeshLambertMaterial({ color: 0x0c4a6e }));
-        gRug.rotation.x = -Math.PI / 2; gRug.position.set(0.5, 0.23, 1.5); gRoom.add(gRug);
+        const gRug = new THREE.Mesh(new THREE.CircleGeometry(3.8, 36), new THREE.MeshLambertMaterial({ color: 0x0c4a6e })); gRug.rotation.x = -Math.PI / 2; gRug.position.set(0.5, 0.23, 1.5); gRoom.add(gRug);
 
-        // إضاءة زرقاء خيالية داخل الغرفة المستقلة
-        const blueLight1 = new THREE.PointLight(0x00d2ff, 1.8, 18);
-        blueLight1.position.set(0, 5.5, 0);
-        gRoom.add(blueLight1);
-
+        const blueLight1 = new THREE.PointLight(0x00d2ff, 1.8, 18); blueLight1.position.set(0, 5.5, 0); gRoom.add(blueLight1);
         furnitureGroup.add(gRoom);
       } else {
         hasGamingRoom = false;
@@ -664,16 +679,12 @@
       }
     }
 
-    // ربط الاستماع اللحظي السحابي مع Firebase لضمان ظهور جميع التعديلات دائماً
     if (typeof listenToUserHouseState === 'function') {
-      listenToUserHouseState(houseOwner.username, (state) => {
-        renderDynamicFurniture(state);
-      });
+      listenToUserHouseState(houseOwner.username, (state) => { renderDynamicFurniture(state); });
     } else {
       renderDynamicFurniture({ items: getHouseFurnitureForUser(houseOwner.username), extraFloors: 0, flag: null });
     }
 
-    // التفاعل باللمس/النقر (الأرضية + أرضية القيمز + الكنبة + العلم)
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerStart = { x: 0, y: 0 };
@@ -685,7 +696,7 @@
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
 
-     if (isMyOwnHouse && clickableFlagMesh && raycaster.intersectObject(clickableFlagMesh).length > 0) {
+      if (isMyOwnHouse && clickableFlagMesh && raycaster.intersectObject(clickableFlagMesh).length > 0) {
         openFlagModal();
         return;
       }
